@@ -1,0 +1,26 @@
+---
+// 圖：單精度浮點數在數線上的分佈（示意，正的一半）。區間越往右越寬，表示相鄰兩數的間距變大。
+const W = 540, Y = 70, X0 = 20, X1 = 520, H = 130;
+const marks = [
+  { x: 40, label: '0', sub: '' },
+  { x: 120, label: '2⁻¹²⁶', sub: '最小正規數' },
+  { x: 440, label: '≈ 3.4×10³⁸', sub: '最大正規數' },
+];
+const regions = [
+  { from: 40, to: 120, name: '非正規數', ticks: 6 },
+  { from: 120, to: 440, name: '正規數', ticks: 0 },
+  { from: 440, to: 510, name: '+∞', ticks: 0 },
+];
+// 正規數區段：每個 2 的次方一組，間距越往右越大
+const normalTicks: number[] = [];
+let x = 120, step = 4;
+while (x < 440) { normalTicks.push(x); x += step; step *= 1.25; }
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="數線由左到右：0，接著是間距相同的非正規數，從最小正規數 2 的負 126 次方開始是正規數，越往右相鄰兩數間距越大，最大正規數約 3.4 乘 10 的 38 次方，再過去是正無限大">
+  <path class="ink" d={`M${X0} ${Y} L${X1} ${Y}`} />
+  {Array.from({ length: regions[0].ticks }, (_, i) => 40 + ((i + 1) * 80) / (regions[0].ticks + 1)).map((t) => <path class="ink" d={`M${t} ${Y - 5} L${t} ${Y + 5}`} />)}
+  {normalTicks.map((t) => <path class="ink" d={`M${t} ${Y - 5} L${t} ${Y + 5}`} />)}
+  {marks.map((m) => <g><path class="ink" d={`M${m.x} ${Y - 12} L${m.x} ${Y + 12}`} stroke-width="2" /><text class="mono" x={m.x} y={Y + 28} text-anchor="middle">{m.label}</text><text x={m.x} y={Y + 46} text-anchor="middle">{m.sub}</text></g>)}
+  {regions.map((r) => <text x={(r.from + r.to) / 2} y={Y - 20} text-anchor="middle">{r.name}</text>)}
+</svg>

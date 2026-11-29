@@ -55,6 +55,10 @@ import MipsFormats from './figures/MipsFormats.astro';
 import AddressingModes from './figures/AddressingModes.astro';
 import MemoryLayout from './figures/MemoryLayout.astro';
 import StackFrames from './figures/StackFrames.astro';
+import TwosWheel from './figures/TwosWheel.astro';
+import RippleAdder from './figures/RippleAdder.astro';
+import IeeeFormat from './figures/IeeeFormat.astro';
+import FloatLine from './figures/FloatLine.astro';
 
 export const mdxComponents = {
   M,
@@ -113,4 +117,8 @@ export const mdxComponents = {
   AddressingModes,
   MemoryLayout,
   StackFrames,
+  TwosWheel,
+  RippleAdder,
+  IeeeFormat,
+  FloatLine,
 };
