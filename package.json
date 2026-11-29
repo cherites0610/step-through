@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.16.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/git-history.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

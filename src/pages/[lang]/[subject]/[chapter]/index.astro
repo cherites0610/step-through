@@ -48,6 +48,8 @@ const h = text.home;
 const content = await contentIndex(lang);
 const isLiveUnit = (u: Chapter['units'][number]) => !!u.topic && content.live.has(u.topic);
 const hasContent = (ch: Chapter) => chapterContent(content, subject, ch).any;
+// 還沒有內容的章節（只有章名與單元名稱）不讓搜尋引擎索引，也不會出現在 sitemap；頁面仍可瀏覽
+const noindex = !hasContent(chapter);
 
 const conceptEntry = (await getCollection('chapters')).find(
   (e) => e.data.subject === subject.id && e.data.chapter === chapter.id,
@@ -108,7 +110,7 @@ const jsonLd = [
 ];
 ---
 
-<Base lang={lang} title={title} description={description} path={path.replace(`/${lang}/`, '')} jsonLd={jsonLd} type="article">
+<Base lang={lang} title={title} description={description} path={path.replace(`/${lang}/`, '')} jsonLd={jsonLd} type="article" noindex={noindex}>
   <header class="sticky top-0 z-20 flex h-14 items-center gap-3 whitespace-nowrap border-b border-hairline bg-paper px-4 md:gap-6">
     <a href={`/${lang}/`} class="shrink-0 font-medium max-md:hidden">{text.siteName}</a>
     <a href={subjectPath(lang, subject)} class="shrink-0 text-[15px] underline-offset-4 hover:underline max-md:hidden">{subject.title}</a>

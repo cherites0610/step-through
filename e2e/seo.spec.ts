@@ -3,17 +3,6 @@ import type { Page } from '@playwright/test';
 
 const SITE = 'https://step-through.cherites.org';
 const topics = ['insertion-sort', 'bubble-sort', 'selection-sort', 'merge-sort', 'quick-sort', 'avl-insert'];
-const subjects = [
-  'data-structures',
-  'algorithms',
-  'operating-systems',
-  'computer-organization',
-  'discrete-math',
-  'linear-algebra',
-  'databases',
-  'intro-cs',
-];
-
 const meta = (page: Page, sel: string) => page.locator(sel).first().getAttribute('content');
 const ldTypes = (page: Page) =>
   page
@@ -88,22 +77,52 @@ test('站內沒有設定分析時，不載入任何分析腳本', async ({ page 
   expect(html).not.toContain('umami');
 });
 
-test('sitemap：只有 zh-TW 網址，不含根路徑、404 與英文頁', async ({ request }) => {
+test('sitemap：只有有內容、可索引的 zh-TW 網址，每個都有 lastmod', async ({ request }) => {
   const index = await (await request.get('/sitemap-index.xml')).text();
   expect(index).toContain('sitemap-0.xml');
   const xml = await (await request.get('/sitemap-0.xml')).text();
-  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const entries = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => ({ loc: m[1], lastmod: m[2] }));
+  const locs = entries.map((e) => e.loc);
 
-  // 首頁 + 科目 + 章節（8 科共 78 章）+ 單元
-  expect(locs).toHaveLength(1 + subjects.length + 78 + topics.length);
   expect(locs).not.toContain(`${SITE}/`);
   expect(locs.some((l) => l.includes('404'))).toBe(false);
   expect(locs).toContain(`${SITE}/zh-TW/`);
-  for (const s of subjects) expect(locs).toContain(`${SITE}/zh-TW/${s}/`);
   for (const t of topics) expect(locs).toContain(`${SITE}${unitUrl(t)}`);
-  expect(locs).toContain(`${SITE}/zh-TW/data-structures/sorting/`);
+  // 有內容的章節與科目在；還沒有內容的不在
+  for (const path of ['data-structures/basics/', 'data-structures/sorting/', 'databases/', 'databases/intro/', 'computer-organization/isa/'])
+    expect(locs).toContain(`${SITE}/zh-TW/${path}`);
+  for (const path of ['algorithms/', 'algorithms/analysis/', 'data-structures/graphs/', 'computer-organization/cache/'])
+    expect(locs).not.toContain(`${SITE}/zh-TW/${path}`);
   expect(xml).not.toContain('/en/');
   expect(xml).not.toContain('hreflang');
+
+  // 每個網址都可索引（沒有 noindex），而且有內容檔的 commit 時間
+  for (const { loc, lastmod } of entries) {
+    const html = await (await request.get(new URL(loc).pathname)).text();
+    expect(html, loc).not.toContain('name="robots" content="noindex"');
+    expect(lastmod, `${loc} 缺少 lastmod`).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  }
+});
+
+test('還沒有內容的章節與科目：noindex、沒有 canonical；有內容的章節正常', async ({ request }) => {
+  for (const path of ['/zh-TW/algorithms/analysis/', '/zh-TW/algorithms/', '/zh-TW/computer-organization/cache/']) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain('name="robots" content="noindex"');
+    expect(html, path).not.toContain('rel="canonical"');
+  }
+  for (const path of ['/zh-TW/databases/intro/', '/zh-TW/computer-organization/', '/zh-TW/data-structures/']) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toContain('name="robots" content="noindex"');
+    expect(html, path).toContain(`rel="canonical" href="${SITE}${path}"`);
+  }
+});
+
+test('_headers：pages.dev 的正式與預覽網址都回應 X-Robots-Tag: noindex', async ({ request }) => {
+  // 本機預覽不處理 _headers，只檢查檔案內容；正式環境由 Cloudflare Pages 執行
+  const txt = await (await request.get('/_headers')).text();
+  for (const host of ['https://:project.pages.dev/*', 'https://:version.:project.pages.dev/*']) {
+    expect(txt).toMatch(new RegExp(`${host.replace(/[.*:/]/g, '\\$&')}\\n\\s+X-Robots-Tag: noindex`));
+  }
 });
 
 test('英文頁已移除：/en/ 不存在，_redirects 把舊網址 301 到對應的中文頁', async ({ request }) => {
