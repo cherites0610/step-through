@@ -17,6 +17,11 @@ const zh = new URL('/zh-TW/', Astro.site!).href;
       html {
         background: #f5f4f6;
       }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #18181b;
+        }
+      }
     </style>
     <script is:inline>
       location.replace('/zh-TW/' + location.search + location.hash);

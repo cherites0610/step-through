@@ -16,6 +16,28 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+/*
+ * 深色模式：跟隨系統設定（prefers-color-scheme），沒有手動切換。
+ * 只換代幣的值，元件與圖一律沿用同一組代幣，所以不需要各自寫深色樣式。
+ * 色值與對比見 DESIGN.md 的 Dark。放在 base 層，才會蓋過 @theme 在 theme 層定義的預設值。
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --color-paper: #18181b;
+      --color-paper-warm: #1d1a1a;
+      --color-paper-green: #161b18;
+      --color-ink: #e4e2de;
+      --color-hairline: #444449;
+      --color-stamp: #2f3252;
+    }
+  }
+}
+
 @layer base {
   html {
     background: var(--color-paper);
