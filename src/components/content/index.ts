@@ -51,6 +51,10 @@ import AriesPhases from './figures/AriesPhases.astro';
 import InstrMix from './figures/InstrMix.astro';
 import AmdahlCurves from './figures/AmdahlCurves.astro';
 import MipsPitfall from './figures/MipsPitfall.astro';
+import MipsFormats from './figures/MipsFormats.astro';
+import AddressingModes from './figures/AddressingModes.astro';
+import MemoryLayout from './figures/MemoryLayout.astro';
+import StackFrames from './figures/StackFrames.astro';
 
 export const mdxComponents = {
   M,
@@ -105,4 +109,8 @@ export const mdxComponents = {
   InstrMix,
   AmdahlCurves,
   MipsPitfall,
+  MipsFormats,
+  AddressingModes,
+  MemoryLayout,
+  StackFrames,
 };

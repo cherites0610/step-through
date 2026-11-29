@@ -1,0 +1,21 @@
+---
+subject: computer-organization
+chapter: isa
+order: 2
+kind: calc
+difficulty: 1
+---
+
+整數陣列 A（每個元素 4 位元組）的起始位址在 `$s3`。
+
+(a) 載入 A[10] 到 `$t0` 的指令是什麼？
+
+(b) 若 A 的起始位址是 2000，A[10] 的位址是多少？
+
+<Solution>
+
+**(a) `lw $t0, 40($s3)`。(b) 2040。**
+
+MIPS 以位元組定址，第 <M t="i" /> 個字的位移是 <M t="4i" />：<M t="4 \times 10 = 40" />，位址 <M t="2000 + 40 = 2040" />。寫成 `lw $t0, 10($s3)` 是最常見的錯誤，那會讀到位址 2010，連字的對齊都不符合。
+
+</Solution>

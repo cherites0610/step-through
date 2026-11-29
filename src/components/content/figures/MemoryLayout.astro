@@ -1,0 +1,38 @@
+---
+// 圖：MIPS 程式在記憶體中的配置（由低位址到高位址：保留、程式碼、靜態資料、堆積↑、……、堆疊↓）。
+const segs = [
+  { name: '堆疊（往下長）', addr: '$sp → 0x7FFF FFFC', h: 46, dir: 'down' },
+  { name: '', addr: '', h: 70, dir: 'gap' },
+  { name: '動態資料／堆積（往上長）', addr: '', h: 46, dir: 'up' },
+  { name: '靜態資料', addr: '$gp → 0x1000 8000', h: 40, dir: '' },
+  { name: '程式碼（text）', addr: 'PC → 0x0040 0000', h: 40, dir: '' },
+  { name: '保留', addr: '0', h: 26, dir: '' },
+];
+const W = 540, X = 150, BW = 200, TOP = 18;
+const ys: number[] = [];
+let acc = TOP;
+segs.forEach((s) => { ys.push(acc); acc += s.h; });
+const H = acc + 6;
+const arrow = 'ml-arrow';
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="記憶體由下往上：保留區、程式碼從 0x00400000 開始、靜態資料、往上長的堆積；最上面是往下長的堆疊，$sp 從 0x7FFFFFFC 開始；堆積與堆疊之間是可用的空間">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  <text class="mono" x={X + BW + 10} y="12">高位址</text>
+  <text class="mono" x={X + BW + 10} y={H - 4}>低位址</text>
+  {
+    segs.map((s, i) => (
+      <g>
+        <rect class={s.dir === 'gap' ? 'axis' : 'ink'} x={X + 0.5} y={ys[i] + 0.5} width={BW - 1} height={s.h - 1} stroke-dasharray={s.dir === 'gap' ? '4 3' : undefined} />
+        <text x={X + BW / 2} y={ys[i] + s.h / 2 + 5} text-anchor="middle">{s.name}</text>
+        {s.addr && <text class="mono" x={X - 8} y={ys[i] + (s.dir === 'down' ? 14 : s.h - 4)} text-anchor="end">{s.addr}</text>}
+        {s.dir === 'down' && <path class="ink" d={`M${X + BW + 20} ${ys[i] + 18} L${X + BW + 20} ${ys[i] + s.h + 20}`} marker-end={`url(#${arrow})`} />}
+        {s.dir === 'up' && <path class="ink" d={`M${X + BW + 20} ${ys[i] + s.h - 4} L${X + BW + 20} ${ys[i] - 20}`} marker-end={`url(#${arrow})`} />}
+      </g>
+    ))
+  }
+</svg>

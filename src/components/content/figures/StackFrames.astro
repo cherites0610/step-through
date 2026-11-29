@@ -1,0 +1,31 @@
+---
+// 圖：fact(0) 執行時的堆疊。每一層一個 8 位元組的堆疊框（$ra 在 4($sp)、n 在 0($sp)），由上（高位址）往下長。
+const n = 3;
+const frames = Array.from({ length: n + 1 }, (_, i) => ({ who: `fact(${n - i})`, arg: n - i, ra: i === 0 ? '呼叫者' : `fact(${n - i + 1}) 的 L1 之後` }));
+const W = 540, X = 150, BW = 190, CELL = 22, TOP = 24;
+const H = TOP + frames.length * CELL * 2 + 30;
+const base = 0x7ffffffc;
+const addr = (k: number) => '0x' + (base - k * 4).toString(16).toUpperCase().padStart(8, '0');
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`呼叫 fact(${n}) 一路遞迴到 fact(0) 時，堆疊上有 ${frames.length} 個堆疊框，每個 8 位元組，由上到下分別是 fact(3)、fact(2)、fact(1)、fact(0)，各存一個返回位址與參數 n；$sp 指向最下面的 fact(0)`}>
+  <text class="mono" x={X + BW / 2} y="14" text-anchor="middle">高位址</text>
+  {
+    frames.map((f, i) => {
+      const y = TOP + i * CELL * 2;
+      return (
+        <g>
+          <rect class="ink" x={X + 0.5} y={y + 0.5} width={BW - 1} height={CELL - 1} />
+          <text class="mono" x={X + 8} y={y + 15}>$ra：{f.ra}</text>
+          <rect class="ink" x={X + 0.5} y={y + CELL + 0.5} width={BW - 1} height={CELL - 1} />
+          <text class="mono" x={X + 8} y={y + CELL + 15}>$a0 = {f.arg}</text>
+          <rect class="ink" x={X - 0.5} y={y - 0.5} width={BW + 1} height={CELL * 2 + 1} stroke-width="2" />
+          <text x={X + BW + 12} y={y + CELL + 5}>{f.who} 的堆疊框</text>
+          <text class="mono" x={X - 8} y={y + CELL + 15} text-anchor="end">{addr(2 * i + 2)}</text>
+        </g>
+      );
+    })
+  }
+  <text class="mono" x={X - 8} y={TOP + frames.length * CELL * 2 + 18} text-anchor="end">$sp → {addr(2 * frames.length)}</text>
+  <text class="mono" x={X + BW / 2} y={TOP + frames.length * CELL * 2 + 18} text-anchor="middle">低位址</text>
+</svg>

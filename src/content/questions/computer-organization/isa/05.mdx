@@ -1,0 +1,20 @@
+---
+subject: computer-organization
+chapter: isa
+order: 5
+kind: calc
+difficulty: 2
+---
+
+把機器碼 `0x8D0A0004` 解回 MIPS 組合語言。（op = 35 是 `lw`；暫存器 8 是 `$t0`、10 是 `$t2`。）
+
+<Solution>
+
+**`lw $t2, 4($t0)`。**
+
+1. 寫成二進位：1000 1101 0000 1010 0000 0000 0000 0100。
+2. 前 6 位元 100011 = 35，是 `lw`，I 型。
+3. 依 I 型切開：rs = 01000 = 8（`$t0`）、rt = 01010 = 10（`$t2`）、immediate = 0000 0000 0000 0100 = 4。
+4. `lw` 的 rt 是目的地、rs 是基底：`lw $t2, 4($t0)`。
+
+</Solution>
