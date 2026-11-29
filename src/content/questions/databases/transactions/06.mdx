@@ -1,0 +1,25 @@
+---
+subject: databases
+chapter: transactions
+order: 6
+kind: calc
+difficulty: 2
+---
+
+下列排程是否衝突可序列化？
+
+<M d t="r_1(A)\ w_2(A)\ r_3(B)\ w_1(B)\ r_2(C)\ w_3(C)" />
+
+<Solution>
+
+**不是。前置圖有環 <M t="T_1 \rightarrow T_2 \rightarrow T_3 \rightarrow T_1" />。**
+
+- A：<M t="r_1(A)" /> 在 <M t="w_2(A)" /> 之前，<M t="T_1 \rightarrow T_2" />。
+- B：<M t="r_3(B)" /> 在 <M t="w_1(B)" /> 之前，<M t="T_3 \rightarrow T_1" />。
+- C：<M t="r_2(C)" /> 在 <M t="w_3(C)" /> 之前，<M t="T_2 \rightarrow T_3" />。
+
+三條邊串成環。任何序列順序都會違反其中一條：例如 <M t="T_1, T_2, T_3" /> 中 <M t="T_1" /> 在 <M t="T_3" /> 之前，但 B 的衝突要求 <M t="T_3" /> 在前。
+
+注意：每一對交易之間都只有一條邊，單看任兩個交易都沒問題，環是三個一起才出現的。
+
+</Solution>

@@ -41,6 +41,10 @@ import ExtendibleHash from './figures/ExtendibleHash.astro';
 import ExternalSort from './figures/ExternalSort.astro';
 import JoinCosts from './figures/JoinCosts.astro';
 import QueryTrees from './figures/QueryTrees.astro';
+import TxStates from './figures/TxStates.astro';
+import PrecedenceGraphs from './figures/PrecedenceGraphs.astro';
+import ScheduleClasses from './figures/ScheduleClasses.astro';
+import TwoPhaseLocking from './figures/TwoPhaseLocking.astro';
 
 export const mdxComponents = {
   M,
@@ -85,4 +89,8 @@ export const mdxComponents = {
   ExternalSort,
   JoinCosts,
   QueryTrees,
+  TxStates,
+  PrecedenceGraphs,
+  ScheduleClasses,
+  TwoPhaseLocking,
 };

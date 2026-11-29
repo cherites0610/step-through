@@ -1,0 +1,27 @@
+---
+// 圖：可回復性的包含關係（由外到內：所有排程、可回復、ACA、嚴格、序列）。
+const layers = [
+  { name: '所有排程', ex: 'w₁(X) r₂(X) c₂ c₁' },
+  { name: '可回復', ex: 'w₁(X) r₂(X) c₁ c₂' },
+  { name: '避免串聯中止（ACA）', ex: 'w₁(X) w₂(X) c₁ c₂' },
+  { name: '嚴格', ex: 'w₁(X) r₂(Y) c₁ r₂(X) c₂' },
+  { name: '序列', ex: '' },
+];
+const W = 540, STEP_X = 22, STEP_Y = 30, INNER_H = 30;
+const H = 2 * STEP_Y * (layers.length - 1) + INNER_H;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="由外到內：所有排程、可回復、避免串聯中止、嚴格、序列；每一層都標出一個屬於這一層但不屬於內層的排程例子">
+  {
+    layers.map((l, i) => {
+      const x = i * STEP_X, y = i * STEP_Y;
+      return (
+        <g>
+          <rect class="ink" x={x + 0.5} y={y + 0.5} width={W - 2 * x - 1} height={H - 2 * y - 1} stroke-width={i === layers.length - 1 ? 2 : 1} />
+          <text x={x + 8} y={y + 20}>{l.name}</text>
+          {l.ex && <text class="mono" x={W - x - 10} y={y + 20} text-anchor="end">例：{l.ex}</text>}
+        </g>
+      );
+    })
+  }
+</svg>
