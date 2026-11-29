@@ -48,6 +48,9 @@ import TwoPhaseLocking from './figures/TwoPhaseLocking.astro';
 import UndoRedo from './figures/UndoRedo.astro';
 import CheckpointTimeline from './figures/CheckpointTimeline.astro';
 import AriesPhases from './figures/AriesPhases.astro';
+import InstrMix from './figures/InstrMix.astro';
+import AmdahlCurves from './figures/AmdahlCurves.astro';
+import MipsPitfall from './figures/MipsPitfall.astro';
 
 export const mdxComponents = {
   M,
@@ -99,4 +102,7 @@ export const mdxComponents = {
   UndoRedo,
   CheckpointTimeline,
   AriesPhases,
+  InstrMix,
+  AmdahlCurves,
+  MipsPitfall,
 };

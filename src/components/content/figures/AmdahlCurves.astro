@@ -1,0 +1,38 @@
+---
+// 圖：Amdahl 定律，加速比隨 s（可改良部分的加速倍數）變化，f = 0.5、0.8、0.95。橫軸 s 取對數刻度 1～1000。
+const fs = [0.5, 0.8, 0.95];
+const speedup = (f: number, s: number) => 1 / (1 - f + f / s);
+const W = 540, H = 270, L = 44, R = 110, T = 14, B = 34;
+const sMax = 1000, yMax = 20;
+const x = (s: number) => L + (Math.log10(s) / Math.log10(sMax)) * (W - L - R);
+const y = (v: number) => H - B - (v / yMax) * (H - T - B);
+const samples = Array.from({ length: 61 }, (_, i) => 10 ** ((i / 60) * Math.log10(sMax)));
+const path = (f: number) => samples.map((s, i) => `${i ? 'L' : 'M'}${x(s).toFixed(1)} ${y(speedup(f, s)).toFixed(1)}`).join(' ');
+const ticksS = [1, 10, 100, 1000];
+const ticksY = [0, 5, 10, 15, 20];
+const table = [2, 4, 10, 100];
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="三條曲線：f = 0.5 時加速比趨近 2；f = 0.8 時趨近 5；f = 0.95 時趨近 20。s 越大，曲線越平，最後都停在 1/(1 − f)">
+  {ticksY.map((v) => <path class="axis" d={`M${L} ${y(v)} L${W - R} ${y(v)}`} />)}
+  {ticksY.map((v) => <text class="mono" x={L - 8} y={y(v) + 4} text-anchor="end">{v}</text>)}
+  {ticksS.map((s) => <text class="mono" x={x(s)} y={H - B + 16} text-anchor="middle">{s}</text>)}
+  <text class="mono" x={(L + W - R) / 2} y={H - 4} text-anchor="middle">s（可改良部分的加速倍數，對數刻度）</text>
+  <text class="mono" x={L} y={T - 2}>加速比</text>
+  {
+    fs.map((f, i) => (
+      <g>
+        <path class="axis" d={`M${L} ${y(1 / (1 - f))} L${W - R} ${y(1 / (1 - f))}`} stroke-dasharray="3 3" />
+        <path class="ink" d={path(f)} stroke-width="2" stroke-dasharray={i === 1 ? '6 3' : undefined} />
+        <text x={W - R + 8} y={y(speedup(f, sMax)) + 4}>f = {f}（上限 {+(1 / (1 - f)).toFixed(0)}）</text>
+      </g>
+    ))
+  }
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>f</th>{table.map((s) => <th>s = {s}</th>)}<th>上限</th></tr></thead>
+    <tbody>{fs.map((f) => <tr><td>{f}</td>{table.map((s) => <td>{speedup(f, s).toFixed(2)}</td>)}<td>{(1 / (1 - f)).toFixed(0)}</td></tr>)}</tbody>
+  </table>
+</details>

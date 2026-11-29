@@ -54,7 +54,7 @@ test.describe('科目頁：資料結構學習地圖', () => {
 const others: [string, string, number, number][] = [
   ['algorithms', '演算法', 11, 0],
   ['operating-systems', '作業系統', 9, 0],
-  ['computer-organization', '計算機組織', 9, 0],
+  ['computer-organization', '計算機組織', 9, 1],
   ['discrete-math', '離散數學', 9, 0],
   ['linear-algebra', '線性代數', 9, 0],
   ['databases', '資料庫', 10, 10],
