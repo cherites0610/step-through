@@ -449,7 +449,19 @@ export const subjects: Subject[] = [
           '能手算時間戳記排序（含 Thomas 寫入規則），並說明四種隔離等級允許的問題',
         ],
       ),
-      ch('recovery', 10, '回復', ['transactions'], ['日誌與 WAL', '延遲更新與立即更新', '檢查點', 'ARIES']),
+      ch(
+        'recovery',
+        10,
+        '回復',
+        ['transactions'],
+        ['日誌與 WAL', '延遲更新與立即更新', '檢查點', 'ARIES'],
+        [
+          '能說明 WAL 的兩條規則，以及 steal／force 政策與是否需要 undo、redo 的關係',
+          '能依日誌用延遲更新或立即更新回復，寫出 undo、redo 的順序與最後的值',
+          '能依檢查點判斷每個交易在回復時要 redo、undo 或不用處理',
+          '能說明 ARIES 的三個階段，並從日誌找出輸家與 redo 的起點',
+        ],
+      ),
     ],
   },
   {

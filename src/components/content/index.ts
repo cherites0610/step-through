@@ -45,6 +45,9 @@ import TxStates from './figures/TxStates.astro';
 import PrecedenceGraphs from './figures/PrecedenceGraphs.astro';
 import ScheduleClasses from './figures/ScheduleClasses.astro';
 import TwoPhaseLocking from './figures/TwoPhaseLocking.astro';
+import UndoRedo from './figures/UndoRedo.astro';
+import CheckpointTimeline from './figures/CheckpointTimeline.astro';
+import AriesPhases from './figures/AriesPhases.astro';
 
 export const mdxComponents = {
   M,
@@ -93,4 +96,7 @@ export const mdxComponents = {
   PrecedenceGraphs,
   ScheduleClasses,
   TwoPhaseLocking,
+  UndoRedo,
+  CheckpointTimeline,
+  AriesPhases,
 };

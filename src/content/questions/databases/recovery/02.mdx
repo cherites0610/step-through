@@ -1,0 +1,28 @@
+---
+subject: databases
+chapter: recovery
+order: 2
+kind: choice
+difficulty: 1
+---
+
+某 DBMS 的緩衝區政策是 **steal ＋ force**。系統當機後，回復時需要做什麼？
+
+(A) 只需要 undo
+
+(B) 只需要 redo
+
+(C) undo 與 redo 都需要
+
+(D) 都不需要
+
+<Solution>
+
+**答案：(A)。**
+
+- **steal**：允許未確認交易的修改寫回磁碟，當機時磁碟上可能有未確認的修改，**需要 undo**。
+- **force**：交易確認時強制把修改寫回磁碟，已確認的修改一定都在磁碟上，**不需要 redo**。
+
+記法：steal 對應 undo，no-force 對應 redo。實務上最常見的 steal ＋ no-force 兩者都要。
+
+</Solution>

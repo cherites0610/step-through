@@ -1,0 +1,49 @@
+---
+// 圖：ARIES 的三個階段在日誌上的掃描範圍與方向。
+const lsns = [10, 20, 30, 40, 50, 60, 70];
+const labels: Record<number, string> = { 10: 'T1 P1', 20: 'T2 P2', 30: '檢查點', 40: 'T1 commit', 50: 'T3 P3', 60: 'T2 P1', 70: 'T3 P2' };
+const losers = ['T2', 'T3'];
+const W = 540, X0 = 100, X1 = 500, TOP = 70;
+const x = (l: number) => X0 + ((l - 10) / 60) * (X1 - X0);
+const undo = [70, 60, 50, 20];
+const phases = [
+  { name: '1. 分析', from: 30, to: 70, dir: 1 },
+  { name: '2. 重做', from: 10, to: 70, dir: 1 },
+  { name: '3. 復原', from: 70, to: 20, dir: -1 },
+];
+const H = TOP + 30 + phases.length * 30 + 4;
+const arrow = 'ar-arrow';
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="日誌 LSN 10 到 70。分析從 LSN 30 的檢查點往後掃到 70；重做從最小的 recLSN 10 往後掃到 70；復原由 70 往回掃到 20，只撤銷輸家 T2、T3 的 70、60、50、20">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  <path class="axis" d={`M${X0} ${TOP} L${X1} ${TOP}`} />
+  {
+    lsns.map((l) => {
+      const isUndo = undo.includes(l);
+      return (
+        <g>
+          <circle cx={x(l)} cy={TOP} r="5" style={isUndo ? 'fill: var(--color-ink)' : 'fill: var(--color-paper)'} class="ink" />
+          <text class="mono" x={x(l)} y={TOP - 34} text-anchor="middle">{l}</text>
+          <text class="mono" x={x(l)} y={TOP - 16} text-anchor="middle">{labels[l]}</text>
+        </g>
+      );
+    })
+  }
+  {
+    phases.map((p, i) => {
+      const y = TOP + 30 + i * 30;
+      return (
+        <g>
+          <text x="0" y={y + 4}>{p.name}</text>
+          <path class="ink" d={`M${x(p.from)} ${y} L${x(p.to)} ${y}`} marker-end={`url(#${arrow})`} stroke-width="2" />
+        </g>
+      );
+    })
+  }
+  <text x={X1} y={TOP + 30 + phases.length * 30 - 4} text-anchor="end" class="mono">黑點：輸家 {losers.join('、')} 的修改</text>
+</svg>
