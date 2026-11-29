@@ -20,7 +20,7 @@ difficulty: 3
 - 這一層的總成本：<M t="2^i \cdot \dfrac{n/2^i}{m-i} = \dfrac{n}{m-i}" />。
 - 從 <M t="i = 0" /> 加到 <M t="m-1" />：
 
-<M d t="\sum_{i=0}^{m-1} \frac{n}{m-i} = n \left( \frac{1}{m} + \frac{1}{m-1} + \cdots + \frac{1}{1} \right) = n H_m" />
+<M d t="\begin{aligned} & \sum_{i=0}^{m-1} \frac{n}{m-i} \\ =\ & n \left( \frac{1}{m} + \frac{1}{m-1} + \cdots + \frac{1}{1} \right) \\ =\ & n H_m \end{aligned}" />
 
 調和數 <M t="H_m = \Theta(\log m)" />，而 <M t="m = \log n" />，所以
 
