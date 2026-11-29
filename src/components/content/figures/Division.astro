@@ -1,5 +1,5 @@
 ---
-// 圖：除法的計算。T1 × S 是「每位候選人都修了每門課」該有的組合，扣掉實際的選課，剩下缺少的組合（黑底）。
+// 圖：除法的計算。T1 × S 是「每位候選人都修了每門課」該有的組合，扣掉實際的選課，剩下缺少的組合（反白）。
 import Table from './rel/Table.astro';
 
 const enroll = [
@@ -24,7 +24,7 @@ const lines = [
   `T₁ = π sid(Enroll) = {${cand.join(', ')}}`,
   `T₁ × S：${cand.length} × ${courses.length} = ${all.length} 個組合`,
   `扣掉實際的 ${enroll.length} 筆選課，`,
-  `缺少 ${missing.length} 個組合（黑底）`,
+  `缺少 ${missing.length} 個組合（反白）`,
   `T₂ = 有缺的學生 = {${t2.join(', ')}}`,
   `答案 T₁ − T₂ = {${answer.join(', ')}}`,
 ];

@@ -170,3 +170,22 @@ describe('考題（src/content/questions）', () => {
     });
   }
 });
+
+/**
+ * 深色模式下墨色與紙色互換，「黑底」在畫面上其實是淺色。
+ * 觀念說明、考題與圖一律用「反白／實心／粗框」這類不綁顏色的說法（content-guide 5.2）。
+ */
+describe('不用顏色名稱指稱圖上的記號', () => {
+  const colorWords = /黑底|白底|黑框|白框|黑點|白點|黑字|白字|黑線|白線|塗黑|黑色|白色/;
+  const files = [...walk(chaptersDir), ...walk(questionsDir), ...walk(path.join(root, 'src/components/content'))].filter((f) =>
+    /\.(mdx|astro|ts)$/.test(f),
+  );
+  it.each(files.map((f) => [path.relative(root, f), f]))('%s', (_, f) => {
+    const hits = fs
+      .readFileSync(f, 'utf8')
+      .split('\n')
+      .filter((l) => colorWords.test(l))
+      .map((l) => l.trim().slice(0, 40));
+    expect(hits, '改用「反白」「實心」「粗框」').toEqual([]);
+  });
+});

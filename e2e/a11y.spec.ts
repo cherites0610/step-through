@@ -88,3 +88,35 @@ test.describe('互動後的狀態', () => {
     await scan(page);
   });
 });
+
+// 深色模式（跟隨系統設定）：同一組代幣換值，抽幾種版面確認對比仍然合格
+test.describe('深色模式', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('紙與墨換成深色版本', async ({ page }) => {
+    await page.goto('/zh-TW/');
+    const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+    expect(bg).toBe('rgb(24, 24, 27)');
+  });
+
+  for (const url of ['/zh-TW/', '/zh-TW/databases/', '/zh-TW/databases/normalization/', '/zh-TW/computer-organization/performance/', '/404.html']) {
+    test(`${url} 沒有無障礙違規`, async ({ page }) => {
+      await page.goto(url);
+      await page.locator('details').evaluateAll((ds) => ds.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+      await scan(page);
+    });
+  }
+
+  test('快速排序：分割進行中', async ({ page }) => {
+    await page.goto('/zh-TW/data-structures/sorting/quick-sort/');
+    await page.getByRole('slider', { name: '步驟' }).fill('12');
+    await scan(page);
+  });
+
+  test('AVL：旋轉中的樹', async ({ page }) => {
+    await page.goto('/zh-TW/data-structures/balanced-trees/avl-insert/');
+    await page.getByRole('button', { name: 'LR 雙旋' }).click();
+    await page.getByRole('slider', { name: '步驟' }).fill('12');
+    await scan(page);
+  });
+});

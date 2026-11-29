@@ -39,7 +39,9 @@ const siteName = t(lang).siteName;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#F5F4F6" />
+    <meta name="theme-color" content="#F5F4F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18181B" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <!--
       點連結進入的新頁面一律從最上方開始。iPhone Safari 會把新頁面停在上一頁的捲動高度
       （在章節頁底部點「接著可以讀」時遇到），而且是在載入之後才捲過去，所以：
