@@ -1,0 +1,20 @@
+---
+subject: computer-organization
+chapter: isa
+order: 1
+kind: calc
+difficulty: 1
+---
+
+把 C 敘述 `f = g - (h + 5);` 翻成 MIPS 組合語言，f、g、h 分別在 `$s0`、`$s1`、`$s2`。
+
+<Solution>
+
+```
+addi $t0, $s2, 5      # $t0 = h + 5
+sub  $s0, $s1, $t0    # f = g - $t0
+```
+
+先算括號裡的 <M t="h + 5" />：常數用 `addi`，結果放在暫時暫存器 `$t0`；再用 `sub` 算 <M t="g - (h + 5)" />。注意 `sub` 的順序是「目的地, 被減數, 減數」。
+
+</Solution>

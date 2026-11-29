@@ -1,0 +1,38 @@
+---
+subject: computer-organization
+chapter: performance
+order: 5
+kind: calc
+difficulty: 2
+---
+
+某程式的指令組合與各類指令的 CPI 如下：
+
+| 類別 | 比例 | CPI |
+|---|---|---|
+| ALU | 50% | 1 |
+| load | 20% | 5 |
+| store | 10% | 3 |
+| branch | 20% | 2 |
+
+(a) 平均 CPI 是多少？
+
+(b) 改良快取後，load 的 CPI 降到 2，其他不變。新的平均 CPI 是多少？整體快幾倍？
+
+<Solution>
+
+**(a) 2.2。(b) 1.6；快 1.375 倍。**
+
+**(a)** 依比例加權：
+
+<M d t="\begin{aligned} & 0.5 \times 1 + 0.2 \times 5 + 0.1 \times 3 + 0.2 \times 2 \\ =\ & 0.5 + 1.0 + 0.3 + 0.4 = 2.2 \end{aligned}" />
+
+**(b)** 只有 load 那一項變成 <M t="0.2 \times 2 = 0.4" />：
+
+<M d t="0.5 + 0.4 + 0.3 + 0.4 = 1.6" />
+
+指令數與時脈都沒變，時間與 CPI 成正比，加速比是 <M t="2.2 / 1.6 = 1.375" />。
+
+也可以用 Amdahl 定律驗證：load 原本佔週期的 <M t="1.0 / 2.2" />，加速 <M t="5 / 2 = 2.5" /> 倍，<M t="1 / (1.2/2.2 + 0.4/2.2) = 2.2/1.6" />，結果相同。
+
+</Solution>

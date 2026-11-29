@@ -1,0 +1,24 @@
+---
+subject: computer-organization
+chapter: isa
+order: 6
+kind: calc
+difficulty: 2
+---
+
+把 `g = h + A[i];` 翻成 MIPS，g、h、i 分別在 `$s1`、`$s2`、`$s4`，A 的起始位址在 `$s3`。若 h = 5、i = 2、A 的起始位址是 100、A[2] = 40，執行後 g 是多少？
+
+<Solution>
+
+```
+sll $t0, $s4, 2       # $t0 = i × 4
+add $t0, $t0, $s3     # $t0 = A[i] 的位址
+lw  $t1, 0($t0)       # $t1 = A[i]
+add $s1, $s2, $t1     # g = h + A[i]
+```
+
+**g = 45。**
+
+i 是變數，位移不能直接寫在 `lw` 裡，要先算出位址：<M t="i \times 4" />（左移 2 位元），加上起始位址，再用位移 0 載入。代入：位址 <M t="100 + 2 \times 4 = 108" />，A[2] = 40，<M t="g = 5 + 40 = 45" />。
+
+</Solution>

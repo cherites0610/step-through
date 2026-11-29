@@ -1,0 +1,39 @@
+---
+// 圖：IEEE 754 單精度與雙精度的欄位，寬度依位元數等比例。
+const formats = [
+  { name: '單精度（32 位元）', fields: [['S', 1], ['指數', 8], ['分數 F', 23]] as [string, number][], bias: 127 },
+  { name: '雙精度（64 位元）', fields: [['S', 1], ['指數', 11], ['分數 F', 52]] as [string, number][], bias: 1023 },
+];
+const W = 540, X0 = 0, BOX_H = 30, ROW = 74, TOP = 20;
+const H = TOP + formats.length * ROW;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="單精度：符號 1 位元、指數 8 位元、分數 23 位元，偏移量 127。雙精度：符號 1 位元、指數 11 位元、分數 52 位元，偏移量 1023">
+  {
+    formats.map((f, r) => {
+      const y = TOP + r * ROW;
+      const total = f.fields.reduce((a, [, b]) => a + b, 0);
+      // 符號欄最少 24 px，其餘依比例
+      const minS = 24;
+      const scale = (W - minS) / (total - 1);
+      let x = X0;
+      return (
+        <g>
+          <text x="0" y={y - 6}>{f.name}，偏移量 {f.bias}</text>
+          {f.fields.map(([name, bits]) => {
+            const w = name === 'S' ? minS : bits * scale;
+            const cell = (
+              <g>
+                <rect class="ink" x={x + 0.5} y={y + 0.5} width={w - 1} height={BOX_H - 1} />
+                <text class="mono" x={x + w / 2} y={y + 19} text-anchor="middle">{name}</text>
+                <text class="mono" x={x + w / 2} y={y + BOX_H + 14} text-anchor="middle">{bits}</text>
+              </g>
+            );
+            x += w;
+            return cell;
+          })}
+        </g>
+      );
+    })
+  }
+</svg>

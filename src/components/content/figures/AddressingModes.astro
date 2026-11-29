@@ -1,0 +1,45 @@
+---
+// 圖：五種定址模式的示意。每列：指令的欄位 → 運算元或目標從哪裡來。
+const rows = [
+  { name: '1. 暫存器', ins: ['op', 'rs', 'rt', 'rd', '…'], from: 3, to: '暫存器', note: '運算元就在暫存器裡' },
+  { name: '2. 立即', ins: ['op', 'rs', 'rt', '常數'], from: 3, to: '', note: '運算元就是指令中的常數' },
+  { name: '3. 基底', ins: ['op', 'rs', 'rt', '位移'], from: 3, to: '記憶體', note: '位址 = 暫存器 rs + 位移' },
+  { name: '4. PC 相對', ins: ['op', 'rs', 'rt', '位移'], from: 3, to: '記憶體', note: '目標 = PC + 4 + 位移 × 4' },
+  { name: '5. 虛擬直接', ins: ['op', '位址（26 位元）'], from: 1, to: '記憶體', note: '目標 = PC 高 4 位元 ‖ 位址 × 4' },
+];
+const W = 540, LABEL_W = 84, CELL_H = 24, ROW = 46, TOP = 6;
+const widths = (n: number) => (n === 2 ? [40, 140] : n === 4 ? [40, 30, 30, 80] : [40, 30, 30, 30, 50]);
+const H = TOP + rows.length * ROW;
+const arrow = 'am-arrow';
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="五種定址模式：暫存器定址，運算元在暫存器；立即定址，運算元是指令中的常數；基底定址，位址是暫存器加位移；PC 相對定址，目標是 PC 加 4 加位移乘 4；虛擬直接定址，目標是 PC 高 4 位元接上 26 位元位址乘 4">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {
+    rows.map((r, i) => {
+      const y = TOP + i * ROW;
+      const ws = widths(r.ins.length);
+      const xs = ws.map((_, k) => LABEL_W + ws.slice(0, k).reduce((a, b) => a + b, 0));
+      const end = xs[xs.length - 1] + ws[ws.length - 1];
+      const fx = xs[r.from] + ws[r.from] / 2;
+      return (
+        <g>
+          <text x="0" y={y + 17}>{r.name}</text>
+          {r.ins.map((c, k) => (
+            <g>
+              <rect class="ink" x={xs[k] + 0.5} y={y + 0.5} width={ws[k] - 1} height={CELL_H - 1} stroke-width={k === r.from ? 2 : 1} />
+              <text class="mono" x={xs[k] + ws[k] / 2} y={y + 16} text-anchor="middle">{c}</text>
+            </g>
+          ))}
+          {r.to && <path class="ink" d={`M${end + 4} ${y + CELL_H / 2} L${end + 34} ${y + CELL_H / 2}`} marker-end={`url(#${arrow})`} />}
+          <text x={r.to ? end + 40 : end + 10} y={y + 17}>{r.to ? `${r.to}：` : ''}{r.note}</text>
+          {r.from !== undefined && <path class="axis" d={`M${fx} ${y + CELL_H} L${fx} ${y + CELL_H + 6}`} />}
+        </g>
+      );
+    })
+  }
+</svg>

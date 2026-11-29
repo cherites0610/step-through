@@ -1,0 +1,25 @@
+---
+subject: computer-organization
+chapter: isa
+order: 3
+kind: choice
+difficulty: 1
+---
+
+下列指令與格式的對應，何者**錯誤**？
+
+(A) `add`：R 型
+
+(B) `lw`：I 型
+
+(C) `beq`：J 型
+
+(D) `jal`：J 型
+
+<Solution>
+
+**答案：(C)。**
+
+`beq` 要比較兩個暫存器，還要一個位移，格式是 I 型（op、rs、rt、16 位元的位移）。J 型只有 op 與 26 位元的位址，放不下兩個暫存器，只有 `j`、`jal` 用它。`jr` 雖然是跳躍，但用的是 R 型（一個暫存器）。
+
+</Solution>

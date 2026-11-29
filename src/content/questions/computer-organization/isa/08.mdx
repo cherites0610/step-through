@@ -1,0 +1,45 @@
+---
+subject: computer-organization
+chapter: isa
+order: 8
+kind: calc
+difficulty: 2
+---
+
+把下列 C 程式翻成 MIPS，A 的起始位址在 `$a0`、n 在 `$a1`、sum 放在 `$s0`、i 用 `$t0`：
+
+```
+sum = 0;
+for (i = 0; i < n; i++)
+    sum = sum + A[i];
+```
+
+若 n = 4、A = \{3, 1, 4, 1\}，執行完後 sum 是多少？從第一道指令到離開迴圈，共執行幾道指令？
+
+<Solution>
+
+```
+      add  $t0, $zero, $zero   # i = 0
+      add  $s0, $zero, $zero   # sum = 0
+Loop: slt  $t1, $t0, $a1       # $t1 = (i < n)
+      beq  $t1, $zero, Exit    # 若 i >= n，離開
+      sll  $t2, $t0, 2         # $t2 = i × 4
+      add  $t2, $t2, $a0       # A[i] 的位址
+      lw   $t3, 0($t2)         # $t3 = A[i]
+      add  $s0, $s0, $t3       # sum += A[i]
+      addi $t0, $t0, 1         # i++
+      j    Loop
+Exit:
+```
+
+**sum = 9；共 36 道指令。**
+
+- 初始化 2 道。
+- 迴圈本體每次 8 道（slt 到 j），執行 4 次：32 道。
+- 第 5 次檢查時 i = 4，執行 slt、beq 2 道後離開。
+
+<M d t="2 + 8 \times 4 + 2 = 36" />
+
+`for` 的條件 `i < n` 用 `slt` 算出，再寫成「不成立就離開」的 `beq $t1, $zero, Exit`。
+
+</Solution>

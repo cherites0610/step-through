@@ -1,0 +1,19 @@
+---
+subject: computer-organization
+chapter: performance
+order: 2
+kind: calc
+difficulty: 1
+---
+
+一個程式執行了 <M t="2 \times 10^9" /> 道指令，平均 CPI 為 1.5，處理器時脈 3 GHz。CPU 執行時間是多少？
+
+<Solution>
+
+**1 秒。**
+
+<M d t="\begin{aligned} \text{CPU 時間} &= \frac{\text{IC} \times \text{CPI}}{\text{時脈頻率}} \\ &= \frac{2 \times 10^9 \times 1.5}{3 \times 10^9} = 1 \text{ 秒} \end{aligned}" />
+
+也可以先算時脈週期時間 <M t="1 / (3 \times 10^9) \approx 0.333" /> ns，再乘以總週期數 <M t="3 \times 10^9" />。
+
+</Solution>

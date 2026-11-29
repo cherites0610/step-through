@@ -1,0 +1,30 @@
+---
+// 圖：4 位元二補數排成一圈。0000 在最下方，順時針每格加 1；最上方 0111 與 1000 之間是溢位的分界。
+const n = 4, N = 1 << n;
+const val = (k: number) => (k >= N / 2 ? k - N : k);
+const W = 540, H = 300, CX = 270, CY = 150, R = 110, RL = 136;
+// 角度：0000 在正下方，順時針
+const ang = (k: number) => Math.PI / 2 + (k / N) * 2 * Math.PI;
+const P = (k: number, r: number) => [CX + r * Math.cos(ang(k)), CY + r * Math.sin(ang(k))] as const;
+const bin = (k: number) => k.toString(2).padStart(n, '0');
+const boundary = (N / 2 - 0.5);
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="16 個 4 位元二補數排成一圈，0000 在下方，順時針依序是 1、2 到 7（0111），再過去就是 1000（−8）、−7 到 −1（1111），回到 0000。0111 與 1000 之間是溢位的分界">
+  <circle class="axis" cx={CX} cy={CY} r={R} />
+  {
+    Array.from({ length: N }, (_, k) => {
+      const [x, y] = P(k, R);
+      const [lx, ly] = P(k, RL);
+      return (
+        <g>
+          <circle class="ink" cx={x} cy={y} r="3" style="fill: var(--color-ink)" />
+          <text class="mono" x={lx} y={ly + 4} text-anchor={Math.abs(lx - CX) < 8 ? 'middle' : lx > CX ? 'start' : 'end'}>{bin(k)} = {val(k)}</text>
+        </g>
+      );
+    })
+  }
+  {(() => { const [x1, y1] = P(boundary, R - 18); const [x2, y2] = P(boundary, R + 18); return <path class="ink" d={`M${x1} ${y1} L${x2} ${y2}`} stroke-width="3" />; })()}
+  <text x={CX} y={CY - 6} text-anchor="middle">順時針 +1</text>
+  <text x={CX} y={CY + 14} text-anchor="middle">粗線：溢位的分界</text>
+</svg>

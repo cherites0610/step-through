@@ -1,0 +1,23 @@
+---
+subject: computer-organization
+chapter: performance
+order: 8
+kind: calc
+difficulty: 2
+---
+
+電腦 X 與電腦 Y 使用**不同的指令集**。執行同一個程式時，X 的 MIPS 是 500，Y 的 MIPS 是 800；但 Y 的指令集比較簡單，同一個程式在 Y 上需要的指令數是 X 的 2 倍。哪一台比較快？快幾倍？
+
+<Solution>
+
+**X 比 Y 快 1.25 倍。**
+
+由 MIPS 的定義，執行時間 = 指令數 ÷（MIPS × <M t="10^6" />）。設程式在 X 上的指令數是 <M t="N" />：
+
+<M d t="\begin{aligned} T_X &= \frac{N}{500 \times 10^6} \\ T_Y &= \frac{2N}{800 \times 10^6} = \frac{N}{400 \times 10^6} \end{aligned}" />
+
+<M t="T_Y / T_X = 500 / 400 = 1.25" />，X 比較快。
+
+Y 的 MIPS 比較高，是因為它的每道指令做的事比較少，同樣的工作要更多道指令。這說明了不同指令集之間不能用 MIPS 比較。
+
+</Solution>

@@ -1,0 +1,43 @@
+---
+// 圖：兩個編譯器的執行時間與 MIPS（時脈 1 GHz，A、B、C 類 CPI = 1、2、3，指令數單位 10^9）。
+const cpi = [1, 2, 3], f = 1e9;
+const comps = [
+  { name: '編譯器 1', ic: [5, 1, 1] },
+  { name: '編譯器 2', ic: [10, 1, 1] },
+].map((c) => {
+  const cycles = c.ic.reduce((a, n, i) => a + n * cpi[i], 0) * 1e9;
+  const time = cycles / f;
+  const n = c.ic.reduce((a, b) => a + b, 0) * 1e9;
+  return { ...c, time, mips: n / (time * 1e6) };
+});
+const panels = [
+  { title: '執行時間（秒，越小越快）', key: 'time' as const, max: 16 },
+  { title: 'MIPS（越大看起來越快）', key: 'mips' as const, max: 900 },
+];
+const PW = 260, GAP = 20, W = PW * 2 + GAP, H = 130, LABEL_W = 70, BAR_H = 24, ROW = 40, TOP = 34;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={comps.map((c) => `${c.name}：${c.time} 秒、MIPS ${c.mips}`).join('；')}>
+  <path class="axis" d={`M${PW + GAP / 2} 0 L${PW + GAP / 2} ${H}`} />
+  {
+    panels.map((p, k) => {
+      const x0 = k * (PW + GAP);
+      const bw = (v: number) => (v / p.max) * (PW - LABEL_W - 50);
+      return (
+        <g>
+          <text x={x0} y="14">{p.title}</text>
+          {comps.map((c, i) => {
+            const y = TOP + i * ROW;
+            return (
+              <g>
+                <text x={x0} y={y + 17}>{c.name}</text>
+                <rect x={x0 + LABEL_W} y={y} width={bw(c[p.key])} height={BAR_H} style="fill: var(--color-ink)" />
+                <text class="mono" x={x0 + LABEL_W + bw(c[p.key]) + 6} y={y + 16}>{c[p.key]}</text>
+              </g>
+            );
+          })}
+        </g>
+      );
+    })
+  }
+</svg>

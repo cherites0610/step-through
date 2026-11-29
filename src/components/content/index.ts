@@ -48,6 +48,17 @@ import TwoPhaseLocking from './figures/TwoPhaseLocking.astro';
 import UndoRedo from './figures/UndoRedo.astro';
 import CheckpointTimeline from './figures/CheckpointTimeline.astro';
 import AriesPhases from './figures/AriesPhases.astro';
+import InstrMix from './figures/InstrMix.astro';
+import AmdahlCurves from './figures/AmdahlCurves.astro';
+import MipsPitfall from './figures/MipsPitfall.astro';
+import MipsFormats from './figures/MipsFormats.astro';
+import AddressingModes from './figures/AddressingModes.astro';
+import MemoryLayout from './figures/MemoryLayout.astro';
+import StackFrames from './figures/StackFrames.astro';
+import TwosWheel from './figures/TwosWheel.astro';
+import RippleAdder from './figures/RippleAdder.astro';
+import IeeeFormat from './figures/IeeeFormat.astro';
+import FloatLine from './figures/FloatLine.astro';
 
 export const mdxComponents = {
   M,
@@ -99,4 +110,15 @@ export const mdxComponents = {
   UndoRedo,
   CheckpointTimeline,
   AriesPhases,
+  InstrMix,
+  AmdahlCurves,
+  MipsPitfall,
+  MipsFormats,
+  AddressingModes,
+  MemoryLayout,
+  StackFrames,
+  TwosWheel,
+  RippleAdder,
+  IeeeFormat,
+  FloatLine,
 };

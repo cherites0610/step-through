@@ -1,0 +1,39 @@
+---
+// 圖：MIPS 三種指令格式。欄位寬度依位元數等比例畫出（32 位元 = 512 px）。
+const formats = [
+  { name: 'R 型', fields: [['op', 6], ['rs', 5], ['rt', 5], ['rd', 5], ['shamt', 5], ['funct', 6]] },
+  { name: 'I 型', fields: [['op', 6], ['rs', 5], ['rt', 5], ['immediate', 16]] },
+  { name: 'J 型', fields: [['op', 6], ['address', 26]] },
+] as const;
+const W = 540, X0 = 44, BIT = 15, BOX_H = 30, ROW = 56, TOP = 22;
+const H = TOP + formats.length * ROW;
+// 位元編號：31 在最左
+const bitPos = (b: number) => X0 + (31 - b) * BIT;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="R 型：op 6、rs 5、rt 5、rd 5、shamt 5、funct 6 位元。I 型：op 6、rs 5、rt 5、immediate 16 位元。J 型：op 6、address 26 位元">
+  {[31, 26, 21, 16, 11, 6, 0].map((b) => <text class="mono" x={bitPos(b) + (b === 0 ? BIT - 2 : 2)} y="12" text-anchor={b === 0 ? 'end' : 'start'}>{b}</text>)}
+  {
+    formats.map((f, r) => {
+      const y = TOP + r * ROW;
+      let x = X0;
+      return (
+        <g>
+          <text x="0" y={y + 20}>{f.name}</text>
+          {f.fields.map(([name, bits]) => {
+            const w = bits * BIT;
+            const cell = (
+              <g>
+                <rect class="ink" x={x + 0.5} y={y + 0.5} width={w - 1} height={BOX_H - 1} />
+                <text class="mono" x={x + w / 2} y={y + 19} text-anchor="middle">{name}</text>
+                <text class="mono" x={x + w / 2} y={y + BOX_H + 13} text-anchor="middle">{bits}</text>
+              </g>
+            );
+            x += w;
+            return cell;
+          })}
+        </g>
+      );
+    })
+  }
+</svg>

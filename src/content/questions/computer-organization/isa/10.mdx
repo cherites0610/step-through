@@ -1,0 +1,44 @@
+---
+subject: computer-organization
+chapter: isa
+order: 10
+kind: calc
+difficulty: 3
+---
+
+下列遞迴程序計算 <M t="\text{sum}(n) = n + \text{sum}(n - 1)" />，<M t="\text{sum}(0) = 0" />：
+
+```
+sum:  addi $sp, $sp, -8
+      sw   $ra, 4($sp)
+      sw   $a0, 0($sp)
+      bne  $a0, $zero, L1
+      add  $v0, $zero, $zero
+      addi $sp, $sp, 8
+      jr   $ra
+L1:   addi $a0, $a0, -1
+      jal  sum
+      lw   $a0, 0($sp)
+      lw   $ra, 4($sp)
+      addi $sp, $sp, 8
+      add  $v0, $a0, $v0
+      jr   $ra
+```
+
+(a) 呼叫 `sum(4)`，回傳值是多少？
+
+(b) 執行過程中，堆疊最多用到幾個位元組？
+
+(c) 如果把 `lw $a0, 0($sp)` 刪掉，`sum(4)` 會回傳多少？
+
+<Solution>
+
+**(a) 10。(b) 40。(c) 0。**
+
+**(a)** <M t="4 + 3 + 2 + 1 + 0 = 10" />。
+
+**(b)** 每一層呼叫推入 8 個位元組。sum(4)、sum(3)、sum(2)、sum(1)、sum(0) 共 5 層同時存在（sum(0) 也先推入了 8 位元組才判斷 n = 0）：<M t="5 \times 8 = 40" />。
+
+**(c)** 每一層在呼叫下一層之前把 `$a0` 減 1，回到這一層時 `$a0` 已經是下一層改過的值。不讀回自己的 n，`add $v0, $a0, $v0` 用到的 `$a0` 一直是最深那一層留下的 0，所以每一層都加 0，回傳 0。這說明為什麼參數暫存器在呼叫前要存到堆疊：它們不在被呼叫者的保存責任內。
+
+</Solution>
