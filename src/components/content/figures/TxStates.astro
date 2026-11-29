@@ -1,0 +1,63 @@
+---
+// 圖：交易的狀態圖。
+import { line } from './shapes';
+
+const W = 540, BOX_W = 92, BOX_H = 30;
+const states = {
+  active: { x: 70, y: 60, label: '執行中' },
+  partial: { x: 270, y: 60, label: '部分確認' },
+  committed: { x: 470, y: 60, label: '已確認' },
+  failed: { x: 270, y: 160, label: '失敗' },
+  aborted: { x: 470, y: 160, label: '已中止' },
+};
+type K = keyof typeof states;
+const edges: [K, K, string][] = [
+  ['active', 'partial', '最後一個操作'],
+  ['partial', 'committed', '確認'],
+  ['active', 'failed', '錯誤或中止'],
+  ['partial', 'failed', '錯誤'],
+  ['failed', 'aborted', '撤銷完成'],
+];
+const H = 200;
+const arrow = 'tx-arrow';
+// 箭頭從方框邊緣出發：沿中心連線，起訖點各往內縮到方框外緣
+const clip = (a: K, b: K) => {
+  const p = states[a], q = states[b];
+  const dx = q.x - p.x, dy = q.y - p.y;
+  const t = (s: typeof p) => Math.min(Math.abs(dx) > 0 ? BOX_W / 2 / Math.abs(dx) : 1, Math.abs(dy) > 0 ? BOX_H / 2 / Math.abs(dy) : 1);
+  const tp = t(p), tq = t(q);
+  return [p.x + dx * tp, p.y + dy * tp, q.x - dx * tq, q.y - dy * tq];
+};
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="交易狀態圖：執行中在最後一個操作後進入部分確認，再確認成為已確認；執行中或部分確認發生錯誤會進入失敗，撤銷完成後成為已中止">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {
+    edges.map(([a, b, l]) => {
+      const [x1, y1, x2, y2] = clip(a, b);
+      const horizontal = Math.abs(y2 - y1) < 1;
+      return (
+        <g>
+          <path class="ink" d={line(x1, y1, x2, y2, 1)} marker-end={`url(#${arrow})`} />
+          <text x={(x1 + x2) / 2 + (horizontal ? 0 : 8)} y={(y1 + y2) / 2 + (horizontal ? -8 : 4)} text-anchor={horizontal ? 'middle' : 'start'}>{l}</text>
+        </g>
+      );
+    })
+  }
+  {
+    (Object.keys(states) as K[]).map((k) => {
+      const s = states[k];
+      const end = k === 'committed' || k === 'aborted';
+      return (
+        <g>
+          <rect class="ink" x={s.x - BOX_W / 2 + 0.5} y={s.y - BOX_H / 2 + 0.5} width={BOX_W - 1} height={BOX_H - 1} stroke-width={end ? 2 : 1} style="fill: var(--color-paper)" />
+          <text x={s.x} y={s.y + 5} text-anchor="middle">{s.label}</text>
+        </g>
+      );
+    })
+  }
+</svg>

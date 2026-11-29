@@ -1,0 +1,64 @@
+---
+// 圖：兩個排程的前置圖。邊由衝突操作的先後算出（衝突：不同交易、同一項目、至少一個寫）。
+import { line } from './shapes';
+
+type Op = [number, 'r' | 'w', string];
+const parse = (s: string): Op[] => [...s.matchAll(/([rw])(\d)\((\w)\)/g)].map((m) => [Number(m[2]), m[1] as 'r' | 'w', m[3]]);
+const edgesOf = (ops: Op[]) => {
+  const set = new Map<string, [number, number]>();
+  ops.forEach(([t1, o1, x1], i) =>
+    ops.slice(i + 1).forEach(([t2, o2, x2]) => {
+      if (t1 !== t2 && x1 === x2 && (o1 === 'w' || o2 === 'w')) set.set(`${t1}-${t2}`, [t1, t2]);
+    }),
+  );
+  return [...set.values()];
+};
+const graphs = [
+  { title: '遺失更新', ops: parse('r1(X) r2(X) w1(X) w2(X)'), nodes: [1, 2] },
+  { title: '例 2', ops: parse('r1(X) r2(Z) r1(Z) r3(X) r3(Y) w1(X) w3(Y) r2(Y) w2(Z) w2(Y)'), nodes: [1, 2, 3] },
+];
+const PW = 260, GAP = 20, W = PW * 2 + GAP, H = 170, R = 20;
+const layoutOf = (n: number, x0: number) =>
+  n === 2
+    ? [{ x: x0 + 70, y: 95 }, { x: x0 + 190, y: 95 }]
+    : [{ x: x0 + 130, y: 50 }, { x: x0 + 210, y: 140 }, { x: x0 + 50, y: 140 }];
+const arrow = 'pg-arrow';
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="左：遺失更新的前置圖，T1 指向 T2、T2 也指向 T1，形成環。右：例 2 的前置圖，T3 指向 T1、T3 指向 T2、T1 指向 T2，沒有環">
+  <defs>
+    <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  <path class="axis" d={`M${PW + GAP / 2} 0 L${PW + GAP / 2} ${H}`} />
+  {
+    graphs.map((g, k) => {
+      const x0 = k * (PW + GAP);
+      const pos = layoutOf(g.nodes.length, x0);
+      const P = (t: number) => pos[g.nodes.indexOf(t)];
+      const es = edgesOf(g.ops);
+      const both = (a: number, b: number) => es.some(([p, q]) => p === b && q === a);
+      return (
+        <g>
+          <text x={x0} y="14">{g.title}</text>
+          {es.map(([a, b]) => {
+            const p = P(a), q = P(b);
+            const len = Math.hypot(q.x - p.x, q.y - p.y);
+            const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len;
+            // 兩個方向都有邊時，各往法線方向偏一點，避免重疊
+            const off = both(a, b) ? 7 : 0;
+            const nx = -uy * off, ny = ux * off;
+            return <path class="ink" d={line(p.x + ux * R + nx, p.y + uy * R + ny, q.x - ux * R + nx, q.y - uy * R + ny, 1)} marker-end={`url(#${arrow})`} />;
+          })}
+          {g.nodes.map((t) => (
+            <g>
+              <circle class="ink" cx={P(t).x} cy={P(t).y} r={R} style="fill: var(--color-paper)" />
+              <text class="mono" x={P(t).x} y={P(t).y + 4} text-anchor="middle">T{t}</text>
+            </g>
+          ))}
+        </g>
+      );
+    })
+  }
+</svg>

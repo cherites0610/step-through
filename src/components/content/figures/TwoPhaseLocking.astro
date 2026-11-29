@@ -1,0 +1,44 @@
+---
+// 圖：交易持有的鎖的數量隨時間變化。基本 2PL 在鎖點之後逐一釋放；嚴格 2PL 的獨占鎖到確認才釋放。
+// 事件序列：+S 取得共享鎖、+X 取得獨占鎖、-S／-X 釋放、C 確認
+const basic = ['+S', '+X', '+X', '-S', '-X', '-X', 'C'];
+const strict = ['+S', '+X', '+X', '-S', '·', '·', 'C'];
+const count = (ev: string[]) => {
+  let n = 0;
+  return ev.map((e) => {
+    if (e.startsWith('+')) n++;
+    else if (e.startsWith('-')) n--;
+    else if (e === 'C') n = 0;
+    return n;
+  });
+};
+const series = [
+  { title: '基本 2PL', ev: basic, n: count(basic) },
+  { title: '嚴格 2PL', ev: strict, n: count(strict) },
+];
+const PW = 260, GAP = 20, W = PW * 2 + GAP, H = 170;
+const X0 = 30, Y0 = 130, STEP = 30, UNIT = 30;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="左：基本 2PL，依序取得 3 個鎖到達鎖點，之後逐一釋放到 0，最後確認。右：嚴格 2PL，取得 3 個鎖後只先釋放共享鎖，兩個獨占鎖持有到確認時才一起釋放">
+  <path class="axis" d={`M${PW + GAP / 2} 0 L${PW + GAP / 2} ${H}`} />
+  {
+    series.map((s, k) => {
+      const x0 = k * (PW + GAP) + X0;
+      const pts = [0, ...s.n];
+      const peak = pts.indexOf(Math.max(...pts));
+      const d = pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${x0 + i * STEP} ${Y0 - pts[i === 0 ? 0 : i - 1] * UNIT} L${x0 + i * STEP} ${Y0 - v * UNIT}`).join(' ');
+      return (
+        <g>
+          <text x={k * (PW + GAP)} y="14">{s.title}</text>
+          <path class="axis" d={`M${x0} ${Y0} L${x0 + pts.length * STEP} ${Y0}`} />
+          <path class="ink" d={d} stroke-width="2" />
+          {s.ev.map((e, i) => <text class="mono" x={x0 + (i + 1) * STEP} y={Y0 + 16} text-anchor="middle">{e}</text>)}
+          <path class="axis" d={`M${x0 + peak * STEP} ${Y0 - Math.max(...pts) * UNIT - 6} L${x0 + peak * STEP} ${Y0}`} stroke-dasharray="3 3" />
+          <text x={x0 + peak * STEP + 4} y={Y0 - Math.max(...pts) * UNIT - 10}>鎖點</text>
+          <text class="mono" x={x0 - 6} y={Y0 + 4} text-anchor="end">0</text>
+        </g>
+      );
+    })
+  }
+</svg>

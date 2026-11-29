@@ -1,0 +1,31 @@
+---
+subject: databases
+chapter: recovery
+order: 4
+kind: calc
+difficulty: 1
+---
+
+系統當機時的日誌如下（沒有檢查點）。使用立即更新，哪些交易要 redo？哪些要 undo？
+
+```
+[start, T1]
+[write, T1, X, 5, 7]
+[start, T2]
+[commit, T1]
+[write, T2, Y, 3, 9]
+[start, T3]
+[write, T3, Z, 1, 4]
+[commit, T3]
+```
+
+<Solution>
+
+**Redo：T1、T3。Undo：T2。**
+
+先看每個交易有沒有 commit 紀錄：T1 有、T3 有，是已確認；T2 只有 start 與 write，沒有 commit，是未確認。
+
+- 已確認的 T1、T3：修改可能還沒寫進磁碟（no-force），要 redo。
+- 未確認的 T2：修改可能已經寫進磁碟（steal），要 undo，把 Y 還原成 3。
+
+</Solution>

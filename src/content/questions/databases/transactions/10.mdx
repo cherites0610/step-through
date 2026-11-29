@@ -1,0 +1,28 @@
+---
+subject: databases
+chapter: transactions
+order: 10
+kind: calc
+difficulty: 2
+---
+
+用基本的時間戳記排序（不使用 Thomas 規則）執行下列排程，<M t="TS(T_1) = 5" />、<M t="TS(T_2) = 10" />、<M t="TS(T_3) = 15" />，所有項目的 read_TS 與 write_TS 一開始都是 0。哪些交易會被中止？
+
+<M d t="r_2(X)\ r_1(Y)\ w_1(X)\ r_3(Y)\ w_2(Y)\ w_3(X)" />
+
+<Solution>
+
+**<M t="T_1" /> 與 <M t="T_2" /> 被中止，只有 <M t="T_3" /> 完成。**
+
+| 操作 | 檢查 | 結果 |
+|---|---|---|
+| <M t="r_2(X)" /> | <M t="10 \ge \text{write\_TS}(X) = 0" /> | 允許，read_TS(X) = 10 |
+| <M t="r_1(Y)" /> | <M t="5 \ge \text{write\_TS}(Y) = 0" /> | 允許，read_TS(Y) = 5 |
+| <M t="w_1(X)" /> | <M t="5 < \text{read\_TS}(X) = 10" /> | **<M t="T_1" /> 中止** |
+| <M t="r_3(Y)" /> | <M t="15 \ge \text{write\_TS}(Y) = 0" /> | 允許，read_TS(Y) = 15 |
+| <M t="w_2(Y)" /> | <M t="10 < \text{read\_TS}(Y) = 15" /> | **<M t="T_2" /> 中止** |
+| <M t="w_3(X)" /> | <M t="15 \ge \text{read\_TS}(X) = 10" />、<M t="15 \ge \text{write\_TS}(X) = 0" /> | 允許，write_TS(X) = 15 |
+
+<M t="T_1" /> 要寫 X 時，比它年輕的 <M t="T_2" /> 已經讀了 X 的舊值；依時間戳記順序 <M t="T_1" /> 應該在 <M t="T_2" /> 之前，<M t="T_2" /> 應該讀到 <M t="T_1" /> 寫的值，所以 <M t="T_1" /> 的寫入太晚了。<M t="T_2" /> 寫 Y 被中止也是同樣的道理。
+
+</Solution>

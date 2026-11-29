@@ -38,6 +38,16 @@ import PrimarySecondary from './figures/PrimarySecondary.astro';
 import MultilevelIndex from './figures/MultilevelIndex.astro';
 import BPlusTree from './figures/BPlusTree.astro';
 import ExtendibleHash from './figures/ExtendibleHash.astro';
+import ExternalSort from './figures/ExternalSort.astro';
+import JoinCosts from './figures/JoinCosts.astro';
+import QueryTrees from './figures/QueryTrees.astro';
+import TxStates from './figures/TxStates.astro';
+import PrecedenceGraphs from './figures/PrecedenceGraphs.astro';
+import ScheduleClasses from './figures/ScheduleClasses.astro';
+import TwoPhaseLocking from './figures/TwoPhaseLocking.astro';
+import UndoRedo from './figures/UndoRedo.astro';
+import CheckpointTimeline from './figures/CheckpointTimeline.astro';
+import AriesPhases from './figures/AriesPhases.astro';
 
 export const mdxComponents = {
   M,
@@ -79,4 +89,14 @@ export const mdxComponents = {
   MultilevelIndex,
   BPlusTree,
   ExtendibleHash,
+  ExternalSort,
+  JoinCosts,
+  QueryTrees,
+  TxStates,
+  PrecedenceGraphs,
+  ScheduleClasses,
+  TwoPhaseLocking,
+  UndoRedo,
+  CheckpointTimeline,
+  AriesPhases,
 };

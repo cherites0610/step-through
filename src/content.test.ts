@@ -38,8 +38,9 @@ const prose = (body: string) => body.replace(/```[\s\S]*?```/g, '').replace(/`[^
 /** 正文（公式元件、圖的屬性、程式碼以外）沒有跳脫的大括號：MDX 會把 {…} 當成 JavaScript */
 const bareBraces = (body: string) =>
   prose(body)
-    .replace(/<M [^>]*\/>/g, '')
-    .replace(/<Figure [^>]*>/g, '')
+    // 屬性字串裡可能有 >（例如 M > 0），所以整段引號一起比對
+    .replace(/<M\b(?:[^"/>]|"[^"]*")*\/>/g, '')
+    .replace(/<Figure\b(?:[^">]|"[^"]*")*>/g, '')
     .split('\n')
     .filter((l) => /(?<!\\)[{}]/.test(l))
     .map((l) => l.trim().slice(0, 30));

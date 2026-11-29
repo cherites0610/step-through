@@ -1,0 +1,22 @@
+---
+subject: databases
+chapter: transactions
+order: 5
+kind: calc
+difficulty: 2
+---
+
+畫出下列排程的前置圖，判斷是否衝突可序列化；若是，寫出等價的序列排程。
+
+<M d t="r_2(X)\ r_1(X)\ w_3(Y)\ w_1(Y)\ r_2(Y)\ w_2(X)" />
+
+<Solution>
+
+**邊：<M t="T_3 \rightarrow T_1" />、<M t="T_3 \rightarrow T_2" />、<M t="T_1 \rightarrow T_2" />。沒有環，等價於 <M t="T_3, T_1, T_2" />。**
+
+- X：<M t="r_1(X)" /> 在 <M t="w_2(X)" /> 之前，<M t="T_1 \rightarrow T_2" />。（<M t="r_2(X)" /> 與 <M t="r_1(X)" /> 都是讀；<M t="r_2(X)" /> 與 <M t="w_2(X)" /> 是同一個交易。）
+- Y：<M t="w_3(Y)" /> 在 <M t="w_1(Y)" /> 之前，<M t="T_3 \rightarrow T_1" />；<M t="w_3(Y)" /> 在 <M t="r_2(Y)" /> 之前，<M t="T_3 \rightarrow T_2" />；<M t="w_1(Y)" /> 在 <M t="r_2(Y)" /> 之前，<M t="T_1 \rightarrow T_2" />。
+
+拓撲排序：<M t="T_3" /> 沒有任何邊指向它，排第一；拿掉 <M t="T_3" /> 後 <M t="T_1" /> 沒有邊指向它，排第二；最後是 <M t="T_2" />。
+
+</Solution>

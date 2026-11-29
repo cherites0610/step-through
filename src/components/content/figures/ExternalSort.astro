@@ -1,0 +1,26 @@
+---
+// 圖：外部合併排序的順串數。b = 1000、M = 6：排序階段 167 個順串，之後每回合除以 M − 1 = 5。
+const b = 1000, M = 6, d = M - 1;
+const seq = [Math.ceil(b / M)];
+while (seq[seq.length - 1] > 1) seq.push(Math.ceil(seq[seq.length - 1] / d));
+const W = 540, LABEL_W = 120, ROW = 34, BAR_H = 18, TOP = 6;
+const maxW = W - LABEL_W - 90;
+const barW = (n: number) => Math.max(4, (n / seq[0]) * maxW);
+const H = TOP + seq.length * ROW;
+const label = (i: number) => (i === 0 ? '排序階段後' : `第 ${i} 回合後`);
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`b = ${b}、M = ${M}：排序階段後 ${seq[0]} 個順串，每回合合併 ${d} 個，依序變成 ${seq.slice(1).join('、')} 個，共 ${seq.length - 1} 回合`}>
+  {
+    seq.map((n, i) => {
+      const y = TOP + i * ROW;
+      return (
+        <g>
+          <text x="0" y={y + 14}>{label(i)}</text>
+          <rect x={LABEL_W} y={y} width={barW(n)} height={BAR_H} style="fill: var(--color-ink)" />
+          <text class="mono" x={LABEL_W + barW(n) + 8} y={y + 13}>{n} 個順串</text>
+        </g>
+      );
+    })
+  }
+</svg>

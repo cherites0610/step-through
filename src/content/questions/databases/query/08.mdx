@@ -1,0 +1,25 @@
+---
+subject: databases
+chapter: query
+order: 8
+kind: calc
+difficulty: 2
+---
+
+Student(sid, name, dname) 有 2000 筆，dname 有 10 個不同的值；Enroll(sid, cid, grade) 有 20,000 筆，sid 參照 Student，cid 有 50 個不同的值。估計下列結果的筆數（假設平均分佈）。
+
+(a) <M t="\sigma_{\text{cid} = \text{C1}}(\text{Enroll})" />
+
+(b) <M t="\text{Student} \bowtie \text{Enroll}" />
+
+(c) <M t="\sigma_{\text{dname} = \text{資管}}(\text{Student}) \bowtie \sigma_{\text{cid} = \text{C1}}(\text{Enroll})" />
+
+<Solution>
+
+**(a) 400。(b) 20,000。(c) 40。**
+
+- **(a)** <M t="20000 / 50 = 400" />。
+- **(b)** 外鍵合併，等於 Enroll 的筆數 20,000。
+- **(c)** 左邊 <M t="2000 / 10 = 200" /> 位資管學生，右邊 400 筆 C1 的選課。每筆選課恰好對到一位學生，那位學生是資管的比例是 <M t="200 / 2000 = 1/10" />，所以約 <M t="400 / 10 = 40" /> 筆。用公式：<M t="200 \times 400 / \max(200, 2000) = 40" />（右邊的 sid 最多 400 個不同值，左邊 200 個；但 sid 原本有 2000 個不同值，用原本的值比較合理）。
+
+</Solution>
