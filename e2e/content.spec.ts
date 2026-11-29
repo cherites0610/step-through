@@ -52,7 +52,7 @@ for (const url of chapters) {
       expect(summary, JSON.stringify(summary, null, 2)).toEqual([]);
     });
 
-    test('手機：頁面不橫向溢出，表格不超過內容欄', async ({ browser }) => {
+    test('手機：頁面不橫向溢出，表格與公式不超過內容欄', async ({ browser }) => {
       const ctx = await browser.newContext({ ...devices['iPhone 13'] });
       const page = await ctx.newPage();
       await page.goto(url);
@@ -64,6 +64,11 @@ for (const url of chapters) {
         .locator('main table')
         .evaluateAll((ts) => ts.filter((t) => t.getBoundingClientRect().width > t.parentElement!.clientWidth + 1).map((t) => t.textContent!.trim().slice(0, 30)));
       expect(wide, '手機上比內容欄寬的表格').toEqual([]);
+      // 獨立一行的公式在手機上不能需要橫向捲動（守則 4.2）：拆成 aligned 多行
+      const wideMath = await page
+        .locator('.math-display')
+        .evaluateAll((ds) => ds.filter((d) => d.scrollWidth > d.clientWidth + 1).map((d) => d.querySelector('annotation')?.textContent?.slice(0, 60)));
+      expect(wideMath, '手機上需要橫向捲動的公式').toEqual([]);
       await ctx.close();
     });
   });

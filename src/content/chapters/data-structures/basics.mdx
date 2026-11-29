@@ -39,7 +39,7 @@ for i = 1 to n
 
 所以總次數是
 
-<M d t="\sum_{i=1}^{n} (n - i + 1) = n + (n-1) + \cdots + 1 = \frac{n(n+1)}{2}" />
+<M d t="\begin{aligned} \sum_{i=1}^{n} (n - i + 1) &= n + (n-1) + \cdots + 1 \\ &= \frac{n(n+1)}{2} \end{aligned}" />
 
 最後一步是「1 加到 <M t="n" />」的公式：把這串數字正著寫一次、倒著寫一次再上下相加，每一對都是 <M t="n + 1" />，共 <M t="n" /> 對，所以兩倍的總和是 <M t="n(n+1)" />。
 
@@ -86,7 +86,9 @@ while i < n
 
 **想法**：把每一項都放大成 <M t="n^2" /> 的倍數，右邊就自然是「某個數乘 <M t="n^2" />」。只要 <M t="n \ge 1" />，就有 <M t="n \le n^2" /> 和 <M t="1 \le n^2" />，所以：
 
-<M d t="\begin{aligned} 5n &\le 5n^2 && (\text{因為 } n \le n^2) \\ 7 &\le 7n^2 && (\text{因為 } 1 \le n^2) \\ 3n^2 + 5n + 7 &\le 3n^2 + 5n^2 + 7n^2 = 15n^2 \end{aligned}" />
+<M d t="\begin{aligned} 5n &\le 5n^2 \\ 7 &\le 7n^2 \\ 3n^2 + 5n + 7 &\le 3n^2 + 5n^2 + 7n^2 \\ &= 15n^2 \end{aligned}" />
+
+第一行用到 <M t="n \le n^2" />，第二行用到 <M t="1 \le n^2" />，第三行把前兩行加上 <M t="3n^2" />。
 
 **結論**：取 <M t="c = 15" />、<M t="n_0 = 1" />，所有 <M t="n \ge 1" /> 都滿足 <M t="3n^2 + 5n + 7 \le 15n^2" />，所以 <M t="3n^2 + 5n + 7 = O(n^2)" />。
 
@@ -131,7 +133,7 @@ while i < n
 
 常見函數由慢到快的順序（<M t="k \ge 2" /> 是整數、<M t="0 < \varepsilon < 1" />）：
 
-<M d t="1 < \log n < \log^k n < n^{\varepsilon} < n < n \log n < n^2 < n^3 < 2^n < 3^n < n! < n^n" />
+<M d t="\begin{aligned} & 1 < \log n < \log^k n < n^{\varepsilon} < n \\ & < n \log n < n^2 < n^3 \\ & < 2^n < 3^n < n! < n^n \end{aligned}" />
 
 這裡的「<M t="<" />」是指左邊比右邊**嚴格**慢，也就是 <M t="f < g" /> 代表 <M t="f = o(g)" />（見上一段）。把其中幾個畫在同一張圖上，差距一目了然：
 
@@ -202,7 +204,7 @@ mergeSort(A, n):
 
 把式子裡的 <M t="T(\cdot)" /> 一直用定義代換，直到看出規律。以河內塔 <M t="T(n) = 2T(n-1) + 1" />、<M t="T(1) = 1" /> 為例：
 
-<M d t="\begin{aligned} T(n) &= 2T(n-1) + 1 \\ &= 2\,[\,2T(n-2) + 1\,] + 1 = 4T(n-2) + 2 + 1 \\ &= 4\,[\,2T(n-3) + 1\,] + 2 + 1 = 8T(n-3) + 4 + 2 + 1 \end{aligned}" />
+<M d t="\begin{aligned} T(n) &= 2T(n-1) + 1 \\ &= 2\,[\,2T(n-2) + 1\,] + 1 \\ &= 4T(n-2) + 2 + 1 \\ &= 4\,[\,2T(n-3) + 1\,] + 2 + 1 \\ &= 8T(n-3) + 4 + 2 + 1 \end{aligned}" />
 
 規律是：代換 <M t="k" /> 次之後，前面是 <M t="2^k T(n-k)" />，後面是 <M t="1 + 2 + \cdots + 2^{k-1}" />。一直代到 <M t="T(1)" />，也就是 <M t="k = n - 1" />：
 
@@ -301,7 +303,7 @@ mergeSort(A, n):
 3. <M t="f(n) = n \log n \ge n^{1}" />，比 <M t="n^{0.793}" /> 大了至少 <M t="n^{0.2}" /> 倍，是多項式倍。
 4. 檢查正規條件：
 
-<M d t="a f(n/b) = 3 \cdot \frac{n}{4} \log \frac{n}{4} = \frac{3}{4}\, n \,(\log n - 2) \le \frac{3}{4}\, n \log n = \frac{3}{4} f(n)" />
+<M d t="\begin{aligned} a f(n/b) &= 3 \cdot \frac{n}{4} \log \frac{n}{4} \\ &= \frac{3}{4}\, n \,(\log n - 2) \\ &\le \frac{3}{4}\, n \log n = \frac{3}{4} f(n) \end{aligned}" />
 
 　　<M t="c = 3/4 < 1" />，成立。情況 3：<M t="T(n) = \Theta(n \log n)" />。
 
@@ -315,7 +317,7 @@ mergeSort(A, n):
 - <M t="\log(n/2^i) = m - i" />，所以這一層合計 <M t="2^i \cdot \dfrac{n/2^i}{m - i} = \dfrac{n}{m - i}" />。
 - <M t="i" /> 從 0 到 <M t="m - 1" />，分母 <M t="m - i" /> 從 <M t="m" /> 走到 1：
 
-<M d t="T(n) \approx n \left( \frac{1}{m} + \frac{1}{m-1} + \cdots + \frac{1}{1} \right) = n H_m" />
+<M d t="\begin{aligned} T(n) &\approx n \left( \frac{1}{m} + \frac{1}{m-1} + \cdots + \frac{1}{1} \right) \\ &= n H_m \end{aligned}" />
 
 括號是**調和數**（harmonic number）<M t="H_m" />，約等於 <M t="\ln m" />，也就是 <M t="\Theta(\log m)" />。代回 <M t="m = \log n" />，得到 <M t="T(n) = \Theta(n \log \log n)" />。
 
