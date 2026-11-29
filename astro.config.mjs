@@ -3,6 +3,19 @@ import svelte from '@astrojs/svelte';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { makeLastmod } from './scripts/sitemap-lastmod.mjs';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const lastmod = makeLastmod(root);
+
+/** 建置好的頁面有 <meta name="robots" content="noindex">：頁面自己決定，sitemap 跟著排除 */
+const isNoindex = (pathname) => {
+  const file = path.join(root, 'dist', pathname, 'index.html');
+  return fs.existsSync(file) && /<meta name="robots" content="noindex"/.test(fs.readFileSync(file, 'utf8'));
+};
 
 export default defineConfig({
   site: 'https://step-through.cherites.org',
@@ -10,10 +23,11 @@ export default defineConfig({
     svelte(),
     mdx(),
     sitemap({
-      // 根路徑 / 只是跳轉到 /zh-TW/ 的頁面（noindex），不放進 sitemap；404 也不放
-      filter: (page) => {
-        const path = new URL(page).pathname;
-        return path !== '/' && !path.startsWith('/404');
+      // 根路徑 / 只是跳轉到 /zh-TW/ 的頁面，404 與還沒有內容的章節、科目都是 noindex，不放進 sitemap
+      filter: (page) => !isNoindex(new URL(page).pathname),
+      serialize: (item) => {
+        const mod = lastmod(new URL(item.url).pathname);
+        return mod ? { ...item, lastmod: mod } : item;
       },
     }),
   ],

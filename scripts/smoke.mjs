@@ -112,6 +112,12 @@ await check('sitemap 與 robots.txt 可取得', async () => {
     assert(res.status === 200, `${p} 狀態 ${res.status}`);
   }
 });
+await check('搜尋引擎索引：pages.dev 回應 noindex，正式網域不會', async () => {
+  const res = await get('/zh-TW/');
+  const robots = res.headers.get('x-robots-tag') ?? '';
+  if (new URL(base).hostname.endsWith('.pages.dev')) assert(robots.includes('noindex'), `X-Robots-Tag：${robots || '（沒有）'}`);
+  else assert(!robots.includes('noindex'), `正式網域不應該 noindex：${robots}`);
+});
 await check('OG 圖是 PNG 且有快取標頭', async () => {
   const res = await get('/og/zh-TW/home.png');
   assert(res.status === 200, `狀態 ${res.status}`);

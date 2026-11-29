@@ -24,8 +24,8 @@ const arrow = 'tx-arrow';
 const clip = (a: K, b: K) => {
   const p = states[a], q = states[b];
   const dx = q.x - p.x, dy = q.y - p.y;
-  const t = (s: typeof p) => Math.min(Math.abs(dx) > 0 ? BOX_W / 2 / Math.abs(dx) : 1, Math.abs(dy) > 0 ? BOX_H / 2 / Math.abs(dy) : 1);
-  const tp = t(p), tq = t(q);
+  const t = () => Math.min(Math.abs(dx) > 0 ? BOX_W / 2 / Math.abs(dx) : 1, Math.abs(dy) > 0 ? BOX_H / 2 / Math.abs(dy) : 1);
+  const tp = t(), tq = t();
   return [p.x + dx * tp, p.y + dy * tp, q.x - dx * tq, q.y - dy * tq];
 };
 ---

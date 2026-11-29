@@ -13,7 +13,7 @@ interface Props {
   image?: string;
   /** og:type：首頁 website，主題頁 article */
   type?: 'website' | 'article';
-  /** 不要被索引的頁面（404）：不輸出 canonical、og:url */
+  /** 不要被索引的頁面（404、還沒有內容的章節與科目）：不輸出 canonical、og:url，也不會進 sitemap */
   noindex?: boolean;
 }
 const {
