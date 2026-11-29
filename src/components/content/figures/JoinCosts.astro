@@ -1,0 +1,43 @@
+---
+// 圖：Student ⋈ Enroll（b_S = 100、b_E = 1000、r_E = 20000、M = 12）各演算法的區塊存取次數。
+const bS = 100, bE = 1000, rE = 20000, M = 12, x = 2;
+const sortCost = (b: number) => {
+  let n = Math.ceil(b / M), passes = 0;
+  while (n > 1) { n = Math.ceil(n / (M - 1)); passes++; }
+  return 2 * b + 2 * b * passes;
+};
+const rows = [
+  { name: '區塊巢狀（基本）', cost: bS + bS * bE },
+  { name: '索引巢狀迴圈', cost: bE + rE * (x + 1) },
+  { name: '區塊巢狀（M = 12）', cost: bS + Math.ceil(bS / (M - 2)) * bE },
+  { name: '排序合併', cost: sortCost(bS) + sortCost(bE) + bS + bE },
+  { name: '雜湊合併', cost: 3 * (bS + bE) },
+];
+const W = 540, LABEL_W = 150, ROW = 34, BAR_H = 18, TOP = 6;
+const max = Math.max(...rows.map((r) => r.cost));
+const maxW = W - LABEL_W - 70;
+const H = TOP + rows.length * ROW;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={rows.map((r) => `${r.name} ${r.cost.toLocaleString('en-US')} 次`).join('，')}>
+  {
+    rows.map((r, i) => {
+      const y = TOP + i * ROW;
+      const w = Math.max(3, (r.cost / max) * maxW);
+      return (
+        <g>
+          <text x="0" y={y + 14}>{r.name}</text>
+          <rect x={LABEL_W} y={y} width={w} height={BAR_H} style="fill: var(--color-ink)" />
+          <text class="mono" x={LABEL_W + w + 8} y={y + 13}>{r.cost.toLocaleString('en-US')}</text>
+        </g>
+      );
+    })
+  }
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>演算法</th><th>區塊存取次數</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{r.name}</td><td>{r.cost.toLocaleString('en-US')}</td></tr>)}</tbody>
+  </table>
+</details>

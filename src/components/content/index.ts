@@ -38,6 +38,9 @@ import PrimarySecondary from './figures/PrimarySecondary.astro';
 import MultilevelIndex from './figures/MultilevelIndex.astro';
 import BPlusTree from './figures/BPlusTree.astro';
 import ExtendibleHash from './figures/ExtendibleHash.astro';
+import ExternalSort from './figures/ExternalSort.astro';
+import JoinCosts from './figures/JoinCosts.astro';
+import QueryTrees from './figures/QueryTrees.astro';
 
 export const mdxComponents = {
   M,
@@ -79,4 +82,7 @@ export const mdxComponents = {
   MultilevelIndex,
   BPlusTree,
   ExtendibleHash,
+  ExternalSort,
+  JoinCosts,
+  QueryTrees,
 };

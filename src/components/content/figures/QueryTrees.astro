@@ -1,0 +1,78 @@
+---
+// 圖：最佳化前後的查詢樹。左：先做笛卡兒積；右：選擇往下推、× 改成 ⋈、先合併最小的一對。旁邊標出估計的筆數。
+import { line } from './shapes';
+
+type N = { label: string; size?: string; kids?: N[] };
+const before: N = {
+  label: 'π name',
+  kids: [{
+    label: 'σ 五個條件', size: '4',
+    kids: [{
+      label: '×', size: '2×10⁹',
+      kids: [{ label: '×', size: '4×10⁷', kids: [{ label: 'Student', size: '2000' }, { label: 'Enroll', size: '20000' }] }, { label: 'Course', size: '50' }],
+    }],
+  }],
+};
+const after: N = {
+  label: 'π name',
+  kids: [{
+    label: '⋈ sid', size: '4',
+    kids: [
+      { label: '⋈ cid', size: '40', kids: [
+        { label: 'σ title', size: '1', kids: [{ label: 'Course' }] },
+        { label: 'σ grade≥90', size: '2000', kids: [{ label: 'Enroll' }] },
+      ] },
+      { label: 'σ dname', size: '200', kids: [{ label: 'Student' }] },
+    ],
+  }],
+};
+// 兩棵樹上下排列，各用整個寬度
+const W = 540, PW = W, ROW = 50, BOX_H = 24, TITLE_H = 22, GAP = 24;
+const depth = (n: N): number => (n.kids ? 1 + Math.max(...n.kids.map(depth)) : 0);
+const treeH = (n: N) => TITLE_H + depth(n) * ROW + BOX_H;
+const H = treeH(before) + GAP + treeH(after) + 4;
+// 版面：葉子由左到右平均分佈；父節點置中於子節點上方
+const layout = (root: N, y0: number) => {
+  const pos = new Map<N, { x: number; y: number }>();
+  const leaves: N[] = [];
+  const collect = (n: N) => (n.kids ? n.kids.forEach(collect) : leaves.push(n));
+  collect(root);
+  const dep = new Map<N, number>();
+  const setDepth = (n: N, d: number) => { dep.set(n, d); n.kids?.forEach((k) => setDepth(k, d + 1)); };
+  setDepth(root, 0);
+  leaves.forEach((l, i) => pos.set(l, { x: ((i + 0.5) * PW) / leaves.length, y: y0 + TITLE_H + dep.get(l)! * ROW }));
+  const place = (n: N): number => {
+    if (!n.kids) return pos.get(n)!.x;
+    const xs = n.kids.map(place);
+    const x = (Math.min(...xs) + Math.max(...xs)) / 2;
+    pos.set(n, { x, y: y0 + TITLE_H + dep.get(n)! * ROW });
+    return x;
+  };
+  place(root);
+  return pos;
+};
+const trees = [
+  { title: '最佳化前', y0: 0, pos: layout(before, 0) },
+  { title: '最佳化後', y0: treeH(before) + GAP, pos: layout(after, treeH(before) + GAP) },
+];
+const boxW = (s: string) => Math.max(44, s.length * 11 + 16);
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="左：最佳化前，Student 與 Enroll 先做笛卡兒積得到 4 千萬筆，再乘上 Course 得到 20 億筆，最後才套用條件。右：最佳化後，Course 選出 1 筆、Enroll 選出 2000 筆，先以 cid 合併得 40 筆，再和選出的 200 位資管學生以 sid 合併得 4 筆">
+  <path class="axis" d={`M0 ${treeH(before) + GAP / 2} L${W} ${treeH(before) + GAP / 2}`} />
+  {
+    trees.map((t) => (
+      <g>
+        <text x="0" y={t.y0 + 14}>{t.title}</text>
+        {[...t.pos.keys()].flatMap((n) => (n.kids ?? []).map((c) => <path class="ink" d={line(t.pos.get(n)!.x, t.pos.get(n)!.y + BOX_H, t.pos.get(c)!.x, t.pos.get(c)!.y)} />))}
+        {[...t.pos.entries()].map(([n, p]) => (
+          <g>
+            <rect class="ink" x={p.x - boxW(n.label) / 2 + 0.5} y={p.y + 0.5} width={boxW(n.label) - 1} height={BOX_H - 1} style="fill: var(--color-paper)" stroke-width={n.kids ? 1 : 2} />
+            <text class="mono" x={p.x} y={p.y + 16} text-anchor="middle">{n.label}</text>
+            {n.size && n.kids && <text class="mono" x={p.x + boxW(n.label) / 2 + 4} y={p.y + 16}>{n.size}</text>}
+          </g>
+        ))}
+      </g>
+    ))
+  }
+</svg>
