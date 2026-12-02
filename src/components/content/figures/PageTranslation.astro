@@ -1,0 +1,50 @@
+---
+// 圖：用分頁表把虛擬位址轉成實體位址。虛擬頁號當索引查表，頁內位移直接照抄。
+import { line } from './shapes';
+const va = { vpn: 20, off: 12 }, pa = { ppn: 18, off: 12 };
+const W = 540, H = 290;
+const BX = 40, BW = 300, BH = 30, unit = BW / (va.vpn + va.off);
+const vaY = 20, paY = H - 36;
+const tbl = { x: 380, y: 70, w: 120, rows: 6, rh: 24 };
+const vpnMid = BX + (va.vpn * unit) / 2;
+const offMid = BX + va.vpn * unit + (va.off * unit) / 2;
+const hit = 3; // 查到的那一列
+const ppnW = pa.ppn * unit;
+const paX = BX + va.vpn * unit - ppnW; // 讓頁內位移上下對齊
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`虛擬位址分成 ${va.vpn} 位元的虛擬頁號與 ${va.off} 位元的頁內位移。虛擬頁號當作索引查分頁表，取出有效位元與實體頁號；實體頁號（${pa.ppn} 位元）接上原封不動的頁內位移，就是實體位址`}>
+  <defs>
+    <marker id="pt-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  <text x={BX} y={vaY - 6}>虛擬位址</text>
+  <rect class="ink" x={BX} y={vaY} width={va.vpn * unit} height={BH} />
+  <rect class="ink" x={BX + va.vpn * unit} y={vaY} width={va.off * unit} height={BH} />
+  <text class="mono" x={vpnMid} y={vaY + 19} text-anchor="middle">虛擬頁號 {va.vpn}</text>
+  <text class="mono" x={offMid} y={vaY + 19} text-anchor="middle">位移 {va.off}</text>
+
+  <text x={tbl.x + 30} y={tbl.y - 8}>分頁表</text>
+  {Array.from({ length: tbl.rows }, (_, i) => (
+    <g>
+      <rect class="ink" x={tbl.x} y={tbl.y + i * tbl.rh} width="22" height={tbl.rh} style={i === hit ? 'fill: var(--color-ink)' : undefined} />
+      <text class="mono" x={tbl.x + 11} y={tbl.y + i * tbl.rh + 16} text-anchor="middle" style={i === hit ? 'fill: var(--color-paper)' : undefined}>{i === 1 ? 0 : 1}</text>
+      <rect class="ink" x={tbl.x + 22} y={tbl.y + i * tbl.rh} width={tbl.w - 22} height={tbl.rh} style={i === hit ? 'fill: var(--color-ink)' : undefined} />
+      <text class="mono" x={tbl.x + 22 + (tbl.w - 22) / 2} y={tbl.y + i * tbl.rh + 16} text-anchor="middle" style={i === hit ? 'fill: var(--color-paper)' : undefined}>{i === 1 ? '在磁碟' : '實體頁號'}</text>
+    </g>
+  ))}
+  <text class="mono" x={tbl.x + 11} y={tbl.y - 8} text-anchor="middle">有效</text>
+
+  <path class="ink" d={`M${vpnMid} ${vaY + BH} L${vpnMid} ${vaY + BH + 20} L${tbl.x - 30} ${vaY + BH + 20} L${tbl.x - 30} ${tbl.y + hit * tbl.rh + tbl.rh / 2} L${tbl.x - 2} ${tbl.y + hit * tbl.rh + tbl.rh / 2}`} marker-end="url(#pt-arrow)" />
+  <text class="mono" x={tbl.x - 34} y={tbl.y + hit * tbl.rh + 4} text-anchor="end">當索引</text>
+  <path class="ink" d={`M${tbl.x + tbl.w} ${tbl.y + hit * tbl.rh + tbl.rh / 2} L${tbl.x + tbl.w + 16} ${tbl.y + hit * tbl.rh + tbl.rh / 2} L${tbl.x + tbl.w + 16} ${paY - 22} L${paX + ppnW / 2} ${paY - 22} L${paX + ppnW / 2} ${paY - 2}`} marker-end="url(#pt-arrow)" />
+  <path class="ink" d={line(offMid, vaY + BH, offMid, paY, 2)} marker-end="url(#pt-arrow)" />
+  <text class="mono" x={offMid + 6} y={(vaY + paY) / 2 + 30}>照抄</text>
+
+  <text x={paX} y={paY - 6}>實體位址</text>
+  <rect class="ink" x={paX} y={paY} width={ppnW} height={BH} />
+  <rect class="ink" x={paX + ppnW} y={paY} width={pa.off * unit} height={BH} />
+  <text class="mono" x={paX + ppnW / 2} y={paY + 19} text-anchor="middle">實體頁號 {pa.ppn}</text>
+  <text class="mono" x={offMid} y={paY + 19} text-anchor="middle">位移 {pa.off}</text>
+</svg>

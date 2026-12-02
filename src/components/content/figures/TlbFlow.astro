@@ -1,0 +1,63 @@
+---
+// 圖：一次記憶體存取的流程。先查 TLB；TLB 失誤查分頁表；分頁表也無效就是分頁錯誤，交給作業系統。取得實體位址後再查快取。
+import { line } from './shapes';
+const W = 540, BW = 118, BH = 34;
+// 節點：格子座標（欄、列）
+const col = (c: number) => 8 + c * 132;
+const row = (r: number) => 10 + r * 62;
+const nodes = {
+  va: { c: 0, r: 0, t: ['虛擬位址'] },
+  tlb: { c: 1, r: 0, t: ['TLB 命中？'], q: true },
+  pt: { c: 1, r: 1, t: ['分頁表有效？'], q: true },
+  fault: { c: 1, r: 2, t: ['分頁錯誤', '作業系統處理'] },
+  load: { c: 2, r: 1, t: ['寫進 TLB'] },
+  pa: { c: 2, r: 0, t: ['實體位址'] },
+  cache: { c: 3, r: 0, t: ['快取命中？'], q: true },
+  data: { c: 3, r: 1, t: ['取得資料'] },
+  mem: { c: 3, r: 2, t: ['讀主記憶體'] },
+} as const;
+type K = keyof typeof nodes;
+const box = (k: K) => ({ x: col(nodes[k].c), y: row(nodes[k].r) });
+const R = (k: K) => [box(k).x + BW, box(k).y + BH / 2] as const;
+const L = (k: K) => [box(k).x, box(k).y + BH / 2] as const;
+const B = (k: K) => [box(k).x + BW / 2, box(k).y + BH] as const;
+const T = (k: K) => [box(k).x + BW / 2, box(k).y] as const;
+const edges: { a: readonly [number, number]; b: readonly [number, number]; t?: string }[] = [
+  { a: R('va'), b: L('tlb') },
+  { a: R('tlb'), b: L('pa'), t: '是' },
+  { a: B('tlb'), b: T('pt'), t: '否' },
+  { a: R('pt'), b: L('load'), t: '是' },
+  { a: T('load'), b: B('pa') },
+  { a: B('pt'), b: T('fault'), t: '否' },
+  { a: R('pa'), b: L('cache') },
+  { a: B('cache'), b: T('data'), t: '是' },
+];
+const H = row(2) + BH + 12;
+const memEdge = { a: [col(3) + BW - 10, row(0) + BH], b: [col(3) + BW - 10, row(2)] } as const;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="虛擬位址先查 TLB：命中就得到實體位址；失誤就查分頁表，有效則把這一項寫進 TLB 再得到實體位址，無效則是分頁錯誤，由作業系統從磁碟載入。取得實體位址後查快取，命中就取得資料，失誤就讀主記憶體">
+  <defs>
+    <marker id="tf-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {(Object.keys(nodes) as K[]).map((k) => {
+    const { x, y } = box(k);
+    const n = nodes[k];
+    return (
+      <g>
+        <rect class="ink" x={x} y={y} width={BW} height={BH} rx={'q' in n ? 12 : 0} stroke-width={k === 'fault' ? 2 : 1} />
+        {n.t.map((s, i) => <text x={x + BW / 2} y={y + BH / 2 + 5 + (i - (n.t.length - 1) / 2) * 15} text-anchor="middle" style={n.t.length > 1 ? 'font-size: 12px' : undefined}>{s}</text>)}
+      </g>
+    );
+  })}
+  {edges.map(({ a, b, t }) => (
+    <g>
+      <path class="ink" d={line(a[0], a[1], b[0], b[1], 1)} marker-end="url(#tf-arrow)" />
+      {t && <text class="mono" x={(a[0] + b[0]) / 2 + 6} y={(a[1] + b[1]) / 2 - 4}>{t}</text>}
+    </g>
+  ))}
+  <path class="ink" d={`M${memEdge.a[0]} ${memEdge.a[1]} L${memEdge.b[0]} ${memEdge.b[1] - 1}`} marker-end="url(#tf-arrow)" />
+  <text class="mono" x={memEdge.a[0] + 4} y={row(1) - 6}>否</text>
+</svg>

@@ -1,0 +1,29 @@
+---
+subject: computer-organization
+chapter: virtual-memory
+order: 3
+kind: calc
+difficulty: 2
+---
+
+(a) 32 位元虛擬位址、4 KiB 分頁、每項 4 位元組的單層分頁表有多大？系統同時有 50 個行程時，分頁表總共佔多少記憶體？
+
+(b) 48 位元虛擬位址、4 KiB 分頁、每項 8 位元組的單層分頁表有多大？
+
+<Solution>
+
+**(a) 4 MiB；200 MiB。(b) 512 GiB。**
+
+**(a)** 頁內位移 12 位元，虛擬頁號 <M t="32 - 12 = 20" /> 位元：
+
+<M d t="2^{20} \times 4 \text{ B} = 2^{22} \text{ B} = 4 \text{ MiB}" />
+
+每個行程一張，50 個行程共 200 MiB。
+
+**(b)** 虛擬頁號 <M t="48 - 12 = 36" /> 位元：
+
+<M d t="2^{36} \times 8 \text{ B} = 2^{39} \text{ B} = 512 \text{ GiB}" />
+
+一個行程的分頁表就比一般電腦的主記憶體大得多，單層分頁表不可行，所以 64 位元的系統都用多層分頁表（例如四層）。
+
+</Solution>

@@ -69,6 +69,10 @@ import TwoBitPredictor from './figures/TwoBitPredictor.astro';
 import MemHierarchy from './figures/MemHierarchy.astro';
 import BlockPlacement from './figures/BlockPlacement.astro';
 import AddressFields from './figures/AddressFields.astro';
+import PageTranslation from './figures/PageTranslation.astro';
+import TwoLevelTable from './figures/TwoLevelTable.astro';
+import TlbFlow from './figures/TlbFlow.astro';
+import Vipt from './figures/Vipt.astro';
 
 export const mdxComponents = {
   M,
@@ -141,4 +145,8 @@ export const mdxComponents = {
   MemHierarchy,
   BlockPlacement,
   AddressFields,
+  PageTranslation,
+  TwoLevelTable,
+  TlbFlow,
+  Vipt,
 };

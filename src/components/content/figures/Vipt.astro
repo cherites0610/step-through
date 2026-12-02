@@ -1,0 +1,27 @@
+---
+// 圖：虛擬索引、實體標籤（VIPT）。快取的 index 與區塊位移都落在頁內位移裡，所以查快取與查 TLB 可以同時進行。
+const bits = 32, pageOff = 12, blockOff = 6, index = 6;
+const W = 540, X0 = 40, BW = 460, unit = BW / bits, BH = 28;
+const x = (b: number) => X0 + (bits - b) * unit; // b 位元的左緣（從右數）
+const y1 = 30, y2 = 110;
+---
+
+<svg width={W} height={y2 + BH + 40} viewBox={`0 0 ${W} ${y2 + BH + 40}`} role="img" aria-label={`頁大小 4 KiB，頁內位移 ${pageOff} 位元。快取的 index（${index} 位元）加上區塊位移（${blockOff} 位元）共 ${index + blockOff} 位元，全部落在頁內位移裡：這些位元不需要轉換，所以可以一邊用它們查快取，一邊用虛擬頁號查 TLB，最後用 TLB 給的實體頁號比對 tag`}>
+  <text x={X0} y={y1 - 8}>虛擬位址</text>
+  <rect class="ink" x={x(bits)} y={y1} width={(bits - pageOff) * unit} height={BH} />
+  <rect class="ink" x={x(pageOff)} y={y1} width={pageOff * unit} height={BH} />
+  <text class="mono" x={x(bits) + ((bits - pageOff) * unit) / 2} y={y1 + 18} text-anchor="middle">虛擬頁號 → 查 TLB</text>
+  <text class="mono" x={x(pageOff) + (pageOff * unit) / 2} y={y1 + 18} text-anchor="middle">頁內位移 {pageOff}</text>
+
+  <path class="axis" d={`M${x(pageOff)} ${y1 + BH} L${x(pageOff)} ${y2}`} stroke-dasharray="3 3" />
+  <path class="axis" d={`M${x(0)} ${y1 + BH} L${x(0)} ${y2}`} stroke-dasharray="3 3" />
+
+  <text x={X0} y={y2 - 8}>快取看到的</text>
+  <rect class="ink" x={x(bits)} y={y2} width={(bits - index - blockOff) * unit} height={BH} />
+  <rect class="ink" x={x(index + blockOff)} y={y2} width={index * unit} height={BH} style="fill: var(--color-stamp)" />
+  <rect class="ink" x={x(blockOff)} y={y2} width={blockOff * unit} height={BH} style="fill: var(--color-stamp)" />
+  <text class="mono" x={x(bits) + ((bits - index - blockOff) * unit) / 2} y={y2 + 18} text-anchor="middle">tag：用實體頁號比對</text>
+  <text class="mono" x={x(index + blockOff) + (index * unit) / 2} y={y2 + 18} text-anchor="middle">index {index}</text>
+  <text class="mono" x={x(blockOff) + (blockOff * unit) / 2} y={y2 + 18} text-anchor="middle">位移 {blockOff}</text>
+  <text class="mono" x={x(0)} y={y2 + BH + 18} text-anchor="end">index + 位移 ≤ 頁內位移：不需轉換就能查快取</text>
+</svg>
