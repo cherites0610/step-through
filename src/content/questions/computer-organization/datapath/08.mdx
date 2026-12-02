@@ -1,0 +1,28 @@
+---
+subject: computer-organization
+chapter: datapath
+order: 8
+kind: choice
+difficulty: 2
+---
+
+在本章的單週期資料路徑（支援 R 型、`lw`、`sw`、`beq`、`j`）上新增指令。下列哪一道**只要在控制單元加上對應的控制訊號**，不必更動資料路徑？
+
+(A) `addi rt, rs, imm`（rt = rs + 符號延伸的 imm）
+
+(B) `jr rs`（PC = rs）
+
+(C) `andi rt, rs, imm`（rt = rs AND 補 0 延伸的 imm）
+
+(D) `bne rs, rt, label`（不相等才跳）
+
+<Solution>
+
+**(A)。**
+
+- **(A)** 可以。`addi` 和 `lw` 的前半段相同（rs + 符號延伸的常數），只是結果直接寫回 rt：RegDst = 0、ALUSrc = 1、MemtoReg = 0、RegWrite = 1、MemRead = MemWrite = 0、Branch = 0、ALUOp = 00。全部都是現有的路徑。
+- **(B)** 不行。PC 現在只能來自 PC + 4、分支目標或跳躍位址，沒有一條線把暫存器的值送到 PC，要加線與多工器。
+- **(C)** 不行。`andi` 的常數是**補 0 延伸**（zero extend），現有的只有符號延伸；imm 最高位元是 1 時結果會錯。要加一個補 0 延伸單元與選擇它的多工器（或讓延伸單元可切換）。
+- **(D)** 不行。現在 PCSrc = Branch AND Zero，只能在「相等」時跳；`bne` 需要 Zero 為 0 時跳，要加一個新的控制訊號，以及 NOT 閘或多工器來選 Zero 或它的反相。
+
+</Solution>

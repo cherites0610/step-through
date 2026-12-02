@@ -59,6 +59,8 @@ import TwosWheel from './figures/TwosWheel.astro';
 import RippleAdder from './figures/RippleAdder.astro';
 import IeeeFormat from './figures/IeeeFormat.astro';
 import FloatLine from './figures/FloatLine.astro';
+import Datapath from './figures/Datapath.astro';
+import InstrLatency from './figures/InstrLatency.astro';
 
 export const mdxComponents = {
   M,
@@ -121,4 +123,6 @@ export const mdxComponents = {
   RippleAdder,
   IeeeFormat,
   FloatLine,
+  Datapath,
+  InstrLatency,
 };

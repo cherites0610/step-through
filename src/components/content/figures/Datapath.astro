@@ -1,0 +1,158 @@
+---
+// 圖：單週期 MIPS 資料路徑（lw、sw、R 型、beq）。元件位置集中在 L，連線由元件的連接埠計算。
+// active：要強調的指令（lw／R／beq／sw）；有給時，該指令用到的元件與連線畫粗墨線，其餘畫髮絲線。
+import { round } from './shapes';
+
+interface Props {
+  active?: 'lw' | 'sw' | 'R' | 'beq';
+}
+const { active } = Astro.props;
+
+const W = 540, H = 312;
+// 元件的位置與大小
+const L = {
+  pc: { x: 10, y: 140, w: 26, h: 50 },
+  im: { x: 50, y: 120, w: 72, h: 90 },
+  add4: { x: 84, y: 26, w: 34, h: 48 },
+  bus: 140, // 指令欄位分出去的垂直線
+  regdst: { x: 160, y: 196, w: 12, h: 44 },
+  reg: { x: 186, y: 130, w: 82, h: 120 },
+  sext: { cx: 226, cy: 278, rx: 28, ry: 12 },
+  shift: { cx: 304, cy: 84, rx: 20, ry: 11 },
+  alusrc: { x: 296, y: 194, w: 12, h: 44 },
+  alu: { x: 326, y: 140, w: 38, h: 92 },
+  badd: { x: 340, y: 40, w: 34, h: 58 },
+  dm: { x: 398, y: 164, w: 72, h: 80 },
+  m2r: { x: 490, y: 172, w: 12, h: 48 },
+  pcsrc: { x: 470, y: 30, w: 12, h: 48 },
+};
+// 各連接埠的 y
+const P = {
+  rr1: 150, rr2: 174, wr: 218, wd: 238, rd1: 156, rd2: 204,
+  aluA: 156, aluB: 216, aluOut: 186,
+  dmAddr: 186, dmWd: 230, dmOut: 210,
+  m2r0: 182, m2r1: 210, src0: 204, src1: 228, dst0: 206, dst1: 230,
+  pcsrc0: 40, pcsrc1: 68, baddA: 50, baddB: 84, add4A: 36, add4B: 64,
+};
+const mid = (b: { y: number; h: number }) => b.y + b.h / 2;
+const right = (b: { x: number; w: number }) => b.x + b.w;
+const pcY = mid(L.pc);
+const bottom = H - 10;
+
+// 連線：名稱 → 折線的點
+const wires: Record<string, [number, number][]> = {
+  pcIm: [[right(L.pc), pcY], [L.im.x, pcY]],
+  pcAdd: [[44, pcY], [44, P.add4A], [L.add4.x, P.add4A]],
+  four: [[66, P.add4B], [L.add4.x, P.add4B]],
+  add4Out: [[right(L.add4), mid(L.add4)], [128, mid(L.add4)], [128, 14], [452, 14], [452, P.pcsrc0], [L.pcsrc.x, P.pcsrc0]],
+  add4Badd: [[128, P.baddA], [L.badd.x, P.baddA]],
+  instr: [[right(L.im), 165], [L.bus, 165]],
+  rs: [[L.bus, P.rr1], [L.reg.x, P.rr1]],
+  rt: [[L.bus, P.rr2], [L.reg.x, P.rr2]],
+  rtDst: [[L.bus, P.dst0], [L.regdst.x, P.dst0]],
+  rdDst: [[L.bus, P.dst1], [L.regdst.x, P.dst1]],
+  imm: [[L.bus, L.sext.cy], [L.sext.cx - L.sext.rx, L.sext.cy]],
+  busTop: [[L.bus, P.rr1], [L.bus, 165]],
+  busRt: [[L.bus, 165], [L.bus, P.dst0]],
+  busRd: [[L.bus, P.dst0], [L.bus, P.dst1]],
+  busImm: [[L.bus, P.dst1], [L.bus, L.sext.cy]],
+  dstOut: [[right(L.regdst), P.wr], [L.reg.x, P.wr]],
+  rd1: [[right(L.reg), P.rd1], [L.alu.x, P.aluA]],
+  rd2: [[right(L.reg), P.rd2], [L.alusrc.x, P.src0]],
+  rd2Dm: [[284, P.rd2], [284, 256], [384, 256], [384, P.dmWd], [L.dm.x, P.dmWd]],
+  sextSrc: [[L.sext.cx + L.sext.rx, L.sext.cy], [278, L.sext.cy], [278, P.src1], [L.alusrc.x, P.src1]],
+  sextShift: [[278, P.src1], [278, L.shift.cy], [L.shift.cx - L.shift.rx, L.shift.cy]],
+  srcOut: [[right(L.alusrc), mid(L.alusrc)], [L.alu.x, P.aluB]],
+  shiftBadd: [[L.shift.cx + L.shift.rx, L.shift.cy], [L.badd.x, P.baddB]],
+  baddOut: [[right(L.badd), mid(L.badd)], [420, mid(L.badd)], [420, P.pcsrc1], [L.pcsrc.x, P.pcsrc1]],
+  aluDm: [[right(L.alu), P.aluOut], [L.dm.x, P.dmAddr]],
+  aluBypass: [[380, P.aluOut], [380, 150], [480, 150], [480, P.m2r0], [L.m2r.x, P.m2r0]],
+  dmOut: [[right(L.dm), P.dmOut], [L.m2r.x, P.m2r1]],
+  wb: [[right(L.m2r), mid(L.m2r)], [528, mid(L.m2r)], [528, bottom], [176, bottom], [176, P.wd], [L.reg.x, P.wd]],
+  pcsrcOut: [[right(L.pcsrc), mid(L.pcsrc)], [530, mid(L.pcsrc)], [530, 4], [3, 4], [3, pcY], [L.pc.x, pcY]],
+};
+
+// 每種指令用到的元件與連線
+const fetch = ['pc', 'im', 'add4', 'pcsrc', 'pcIm', 'pcAdd', 'four', 'add4Out', 'pcsrcOut', 'instr', 'busTop'];
+const uses: Record<string, string[]> = {
+  R: [...fetch, 'rs', 'rt', 'busRt', 'busRd', 'rdDst', 'regdst', 'dstOut', 'reg', 'rd1', 'rd2', 'alusrc', 'srcOut', 'alu', 'aluBypass', 'm2r', 'wb'],
+  lw: [...fetch, 'rs', 'busRt', 'rtDst', 'regdst', 'dstOut', 'reg', 'rd1', 'busRd', 'busImm', 'imm', 'sext', 'sextSrc', 'alusrc', 'srcOut', 'alu', 'aluDm', 'dm', 'dmOut', 'm2r', 'wb'],
+  sw: [...fetch, 'rs', 'rt', 'reg', 'rd1', 'rd2Dm', 'busRt', 'busRd', 'busImm', 'imm', 'sext', 'sextSrc', 'alusrc', 'srcOut', 'alu', 'aluDm', 'dm'],
+  beq: [...fetch, 'rs', 'rt', 'reg', 'rd1', 'rd2', 'alusrc', 'srcOut', 'alu', 'busRt', 'busRd', 'busImm', 'imm', 'sext', 'sextSrc', 'sextShift', 'shift', 'add4Badd', 'badd', 'baddOut'],
+};
+const on = (k: string) => !active || uses[active].includes(k);
+const cls = (k: string) => (on(k) ? 'ink' : 'axis');
+const sw = (k: string) => (active && on(k) ? 2 : 1);
+const d = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${round(x)} ${round(y)}`).join(' ');
+const arrowEnds = new Set(['pcIm', 'pcAdd', 'four', 'add4Out', 'add4Badd', 'rs', 'rt', 'rtDst', 'rdDst', 'imm', 'dstOut', 'rd1', 'rd2', 'rd2Dm', 'sextSrc', 'sextShift', 'srcOut', 'shiftBadd', 'baddOut', 'aluDm', 'aluBypass', 'dmOut', 'wb', 'pcsrcOut']);
+const shiftUsed = on('shift') && on('badd');
+// 方塊元件
+const boxes = [
+  { k: 'pc', b: L.pc, t: ['PC'] },
+  { k: 'im', b: L.im, t: ['指令', '記憶體'] },
+  { k: 'reg', b: L.reg, t: ['暫存器'] },
+  { k: 'dm', b: L.dm, t: ['資料', '記憶體'] },
+];
+const muxes = [
+  { k: 'regdst', b: L.regdst, name: 'RegDst', ys: [P.dst0, P.dst1], above: true },
+  { k: 'alusrc', b: L.alusrc, name: 'ALUSrc', ys: [P.src0, P.src1], above: true },
+  { k: 'm2r', b: L.m2r, name: 'MemtoReg', ys: [P.m2r0, P.m2r1], above: false },
+  { k: 'pcsrc', b: L.pcsrc, name: 'PCSrc', ys: [P.pcsrc0, P.pcsrc1], above: false },
+];
+const label = active
+  ? `單週期資料路徑上 ${active} 指令用到的部分：${{
+      lw: '取指令、讀 rs、符號延伸位移、ALU 相加算位址、讀資料記憶體，經 MemtoReg 寫回 rt；分支加法器與 rd 欄位沒有用到',
+      sw: '取指令、讀 rs 與 rt、ALU 算位址、把 rt 的值寫進資料記憶體；不寫回暫存器',
+      R: '取指令、讀 rs 與 rt、ALU 運算，結果繞過資料記憶體寫回 rd',
+      beq: '取指令、讀 rs 與 rt、ALU 相減看是否為 0、位移左移 2 加上 PC+4 算出分支目標，由 PCSrc 選下一個 PC',
+    }[active]}`
+  : '單週期 MIPS 資料路徑：PC 送進指令記憶體，指令的 rs、rt 讀暫存器，rt 或 rd 經 RegDst 多工器決定寫入哪個暫存器；16 位元常數經符號延伸後，由 ALUSrc 多工器和第二個暫存器值二選一送進 ALU；ALU 結果作為資料記憶體的位址，或經 MemtoReg 多工器直接寫回；上方 PC+4 加法器與分支目標加法器由 PCSrc 多工器選出下一個 PC';
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <defs>
+    <marker id="dp-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {Object.entries(wires).map(([k, pts]) => <path class={cls(k)} stroke-width={sw(k)} d={d(pts)} marker-end={arrowEnds.has(k) ? 'url(#dp-arrow)' : undefined} />)}
+  {boxes.map(({ k, b, t }) => (
+    <g>
+      <rect class={cls(k)} stroke-width={sw(k) + (on(k) ? 0.5 : 0)} x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} />
+      {t.map((s, i) => <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 5 + (i - (t.length - 1) / 2) * 17} text-anchor="middle">{s}</text>)}
+    </g>
+  ))}
+  {muxes.map(({ k, b, name, ys, above }) => (
+    <g>
+      <rect class={cls(k)} stroke-width={sw(k)} x={b.x} y={b.y} width={b.w} height={b.h} rx="6" />
+      {ys.map((y, i) => <text class="mono" x={b.x + b.w / 2} y={y + 4} text-anchor="middle" style="font-size: 9px">{i}</text>)}
+      <text class="mono" x={b.x + b.w / 2} y={above ? b.y - 5 : b.y + b.h + 12} text-anchor="middle">{name}</text>
+    </g>
+  ))}
+  <!-- 兩個加法器與 ALU 畫成梯形 -->
+  {[
+    { k: 'add4', b: L.add4, t: 'Add' },
+    { k: 'badd', b: L.badd, t: 'Add' },
+    { k: 'alu', b: L.alu, t: 'ALU' },
+  ].map(({ k, b, t }) => (
+    <g>
+      <path class={cls(k)} stroke-width={sw(k) + (on(k) ? 0.5 : 0)} d={`M${b.x} ${b.y} L${b.x + b.w} ${b.y + b.h * 0.25} L${b.x + b.w} ${b.y + b.h * 0.75} L${b.x} ${b.y + b.h} L${b.x} ${b.y + b.h * 0.6} L${b.x + 8} ${b.y + b.h / 2} L${b.x} ${b.y + b.h * 0.4} Z`} />
+      <text class={k === 'alu' ? undefined : 'mono'} x={b.x + b.w / 2 + 3} y={b.y + b.h / 2 + 4} text-anchor="middle">{t}</text>
+    </g>
+  ))}
+  <text class="mono" x="62" y={P.add4B + 4} text-anchor="end">4</text>
+  <ellipse class={cls('sext')} stroke-width={sw('sext')} cx={L.sext.cx} cy={L.sext.cy} rx={L.sext.rx} ry={L.sext.ry} />
+  <text class="mono" x={L.sext.cx} y={L.sext.cy + 4} text-anchor="middle">延伸</text>
+  <ellipse class={cls('shift')} stroke-width={shiftUsed && active ? 2 : 1} cx={L.shift.cx} cy={L.shift.cy} rx={L.shift.rx} ry={L.shift.ry} />
+  <text class="mono" x={L.shift.cx} y={L.shift.cy + 4} text-anchor="middle">{'<<2'}</text>
+  <!-- 指令欄位與控制訊號 -->
+  <text class="mono" x={L.bus + 4} y={P.rr1 - 3}>rs</text>
+  <text class="mono" x={L.bus + 4} y={P.rr2 - 3}>rt</text>
+  <text class="mono" x={L.bus + 4} y={P.dst1 - 3}>rd</text>
+  <text class="mono" x={L.bus + 4} y={L.sext.cy - 3}>imm</text>
+  <text class="mono" x={L.reg.x + L.reg.w / 2} y={L.reg.y - 6} text-anchor="middle">RegWrite</text>
+  <text class="mono" x={L.dm.x + L.dm.w / 2} y={L.dm.y + L.dm.h + 26} text-anchor="middle">MemRead／MemWrite</text>
+  <text class="mono" x={L.alu.x + L.alu.w / 2} y={L.alu.y + L.alu.h + 14} text-anchor="middle">ALU 控制</text>
+  <text class="mono" x={L.alu.x + L.alu.w + 4} y={L.alu.y + 18}>Zero</text>
+  <text class="mono" x={L.pcsrc.x - 6} y={L.pcsrc.y + L.pcsrc.h + 26} text-anchor="middle">= Branch·Zero</text>
+</svg>

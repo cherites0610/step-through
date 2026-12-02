@@ -1,0 +1,29 @@
+---
+subject: computer-organization
+chapter: datapath
+order: 4
+kind: fill
+difficulty: 2
+---
+
+單週期資料路徑支援 R 型、`lw`、`sw`、`beq`。假設某個控制訊號因為故障固定為某個值，分別寫出哪些指令會執行錯誤，並說明原因：
+
+(a) RegDst 固定為 0
+
+(b) ALUSrc 固定為 0
+
+(c) MemWrite 固定為 1
+
+<Solution>
+
+**(a) R 型。(b) `lw`、`sw`。(c) R 型、`lw`、`beq`。**
+
+方法：逐一看每類指令需要這個訊號是多少；需要的值和故障值不同（而且不是 X）就會出錯。
+
+**(a)** RegDst：R 型需要 1、`lw` 需要 0、`sw` 與 `beq` 是 X。只有 R 型受影響：結果會寫到 rt 而不是 rd，蓋掉一個來源暫存器。
+
+**(b)** ALUSrc：R 型 0、`lw` 1、`sw` 1、`beq` 0。`lw`、`sw` 的位址會變成 rs + rt 的值，而不是 rs + 位移，存取到錯的位址。
+
+**(c)** MemWrite：只有 `sw` 需要 1，其他都需要 0（寫入致能不能是 X）。固定為 1 時，R 型、`lw`、`beq` 每執行一次，都會把 rt 的值寫進「ALU 結果」那個位址，破壞記憶體內容。`lw` 雖然讀出的值是對的，但同時也寫了記憶體，仍然是錯誤。
+
+</Solution>
