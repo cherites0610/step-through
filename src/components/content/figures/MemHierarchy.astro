@@ -1,0 +1,30 @@
+---
+// 圖：記憶體階層。越上層越快、越小、每位元越貴；處理器只直接和最上層打交道。
+const levels = [
+  { name: '暫存器', tech: '正反器', time: '< 1 ns' },
+  { name: '快取', tech: 'SRAM', time: '0.5～2.5 ns' },
+  { name: '主記憶體', tech: 'DRAM', time: '50～70 ns' },
+  { name: '固態硬碟', tech: '快閃記憶體', time: '5～50 µs' },
+  { name: '硬碟', tech: '磁碟', time: '5～20 ms' },
+];
+const W = 540, TOP = 14, ROW = 40, CX = 170, MINW = 90, MAXW = 320;
+const H = TOP + levels.length * ROW + 16;
+const half = (i: number) => (MINW + ((MAXW - MINW) * i) / (levels.length - 1)) / 2;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`記憶體階層由上到下：${levels.map((l) => `${l.name}（${l.tech}，約 ${l.time}）`).join('、')}。越上層越快、容量越小、每位元越貴`}>
+  {levels.map((l, i) => {
+    const y = TOP + i * ROW;
+    const a = half(i), b = half(i + 0.85);
+    return (
+      <g>
+        <path class="ink" d={`M${CX - a} ${y} L${CX + a} ${y} L${CX + b} ${y + ROW - 6} L${CX - b} ${y + ROW - 6} Z`} />
+        <text x={CX} y={y + ROW / 2 + 2} text-anchor="middle">{l.name}</text>
+        <text class="mono" x={CX + MAXW / 2 + 24} y={y + ROW / 2}>{l.tech}</text>
+        <text class="mono" x={W - 4} y={y + ROW / 2} text-anchor="end">{l.time}</text>
+      </g>
+    );
+  })}
+  <path class="ink" d={`M${CX + MAXW / 2 + 12} ${TOP + 4} L${CX + MAXW / 2 + 12} ${H - 14}`} stroke-dasharray="3 3" />
+  <text class="mono" x={CX} y={H - 2} text-anchor="middle">往下：更大、更便宜、更慢</text>
+</svg>

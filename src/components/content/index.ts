@@ -66,6 +66,9 @@ import StructHazard from './figures/StructHazard.astro';
 import Forwarding from './figures/Forwarding.astro';
 import LoadUse from './figures/LoadUse.astro';
 import TwoBitPredictor from './figures/TwoBitPredictor.astro';
+import MemHierarchy from './figures/MemHierarchy.astro';
+import BlockPlacement from './figures/BlockPlacement.astro';
+import AddressFields from './figures/AddressFields.astro';
 
 export const mdxComponents = {
   M,
@@ -135,4 +138,7 @@ export const mdxComponents = {
   Forwarding,
   LoadUse,
   TwoBitPredictor,
+  MemHierarchy,
+  BlockPlacement,
+  AddressFields,
 };

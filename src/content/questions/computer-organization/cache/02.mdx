@@ -1,0 +1,34 @@
+---
+subject: computer-organization
+chapter: cache
+order: 2
+kind: calc
+difficulty: 1
+---
+
+32 位元位元組位址、64 KiB 資料、區塊 16 位元組的快取。分別寫出 tag、index、offset 的位元數：
+
+(a) 直接映射
+
+(b) 4 路集合關聯
+
+(c) 全關聯
+
+<Solution>
+
+**(a) 16／12／4　(b) 18／10／4　(c) 28／0／4。**
+
+先算共同的部分：
+
+- offset：區塊 16 位元組，<M t="\log_2 16 = 4" /> 位元。
+- 格數：<M t="64 \text{ KiB} / 16 \text{ B} = 2^{16} / 2^4 = 2^{12}" /> 格。
+
+**(a)** 直接映射：集合數 = 格數 = <M t="2^{12}" />，index 12 位元，tag <M t="32 - 12 - 4 = 16" />。
+
+**(b)** 4 路：集合數 <M t="2^{12} / 4 = 2^{10}" />，index 10 位元，tag <M t="32 - 10 - 4 = 18" />。
+
+**(c)** 全關聯：只有一個集合，沒有 index，tag <M t="32 - 4 = 28" />。
+
+關聯度變高，index 變短、tag 變長，每一格要存的 tag 也變多。
+
+</Solution>

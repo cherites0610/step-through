@@ -1,0 +1,41 @@
+---
+// 圖：16 KiB、區塊 16 位元組的快取，32 位元位址在不同關聯度下的切法。關聯度每加倍，index 少 1 位元、tag 多 1 位元。
+const bits = 32, offset = 4, cacheBlocks = 1024;
+const ways = [1, 2, 4, cacheBlocks];
+const rows = ways.map((w) => {
+  const index = Math.log2(cacheBlocks / w);
+  return { name: w === 1 ? '直接映射' : w === cacheBlocks ? '全關聯' : `${w} 路`, tag: bits - index - offset, index };
+});
+const W = 540, LABEL_W = 70, TOP = 26, BAR = 26, ROW = 38;
+const scale = (W - LABEL_W - 2) / bits;
+const H = TOP + rows.length * ROW + 4;
+const x = (b: number) => LABEL_W + (bits - b) * scale; // b：從右數的位元位置
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={rows.map((r) => `${r.name}：tag ${r.tag} 位元、index ${r.index} 位元、offset ${offset} 位元`).join('；')}>
+  {[31, offset + 10 - 1, offset - 1, 0].map((b) => <text class="mono" x={x(b + 1) + scale / 2} y={TOP - 8} text-anchor="middle">{b}</text>)}
+  {rows.map((r, i) => {
+    const y = TOP + i * ROW;
+    const fields = [
+      { n: 'tag', w: r.tag },
+      { n: 'index', w: r.index },
+      { n: 'offset', w: offset },
+    ].filter((f) => f.w > 0);
+    let hi = bits;
+    return (
+      <g>
+        <text x="0" y={y + 18}>{r.name}</text>
+        {fields.map((f) => {
+          const x0 = x(hi);
+          hi -= f.w;
+          return (
+            <g>
+              <rect class="ink" x={x0} y={y} width={f.w * scale} height={BAR} />
+              <text class="mono" x={x0 + (f.w * scale) / 2} y={y + 17} text-anchor="middle" style={f.w * scale < 64 ? 'font-size: 9px' : undefined}>{f.n} {f.w}</text>
+            </g>
+          );
+        })}
+      </g>
+    );
+  })}
+</svg>

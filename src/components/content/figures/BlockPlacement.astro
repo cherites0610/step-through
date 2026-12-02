@@ -1,0 +1,38 @@
+---
+// 圖：記憶體區塊 12 放進 8 個區塊的快取。直接映射只能放 12 mod 8 = 4；2 路集合關聯放在集合 12 mod 4 = 0 的任一路；全關聯哪裡都可以。可以放的位置反白。
+const blocks = 8, addr = 12;
+const panels = [
+  { name: '直接映射', ways: 1 },
+  { name: '2 路集合關聯', ways: 2 },
+  { name: '全關聯', ways: 8 },
+];
+const W = 540, TOP = 24, CELL = 18, PW = 160, GAP = (W - panels.length * PW) / (panels.length - 1);
+const H = TOP + 2 * CELL + 60;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`區塊 ${addr} 放進 8 個區塊的快取：直接映射只能放在第 ${addr % blocks} 格；2 路集合關聯放在集合 ${addr % (blocks / 2)} 的兩格之一；全關聯 8 格都可以，但要比對全部的 tag`}>
+  {panels.map((p, k) => {
+    const sets = blocks / p.ways;
+    const target = addr % sets;
+    const x0 = k * (PW + GAP);
+    const cw = PW / blocks;
+    // 依集合排列：同一個集合的各路相鄰
+    return (
+      <g>
+        <text x={x0 + PW / 2} y={TOP - 8} text-anchor="middle">{p.name}</text>
+        {Array.from({ length: blocks }, (_, i) => {
+          const set = Math.floor(i / p.ways);
+          const on = set === target;
+          return <rect class="ink" x={x0 + i * cw + 1} y={TOP} width={cw - 2} height={CELL * 1.6} style={on ? 'fill: var(--color-ink)' : undefined} />;
+        })}
+        {p.ways < blocks &&
+          Array.from({ length: sets }, (_, s) => (
+            <text class="mono" x={x0 + (s + 0.5) * p.ways * cw} y={TOP + CELL * 1.6 + 14} text-anchor="middle">{s}</text>
+          ))}
+        <text class="mono" x={x0 + PW / 2} y={TOP + CELL * 1.6 + 34} text-anchor="middle">
+          {p.ways === 1 ? `區塊編號 = 12 mod 8 = ${target}` : p.ways < blocks ? `集合 = 12 mod 4 = ${target}` : '比對全部 8 個 tag'}
+        </text>
+      </g>
+    );
+  })}
+</svg>

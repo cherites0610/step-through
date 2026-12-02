@@ -1,0 +1,31 @@
+---
+subject: computer-organization
+chapter: cache
+order: 3
+kind: calc
+difficulty: 2
+---
+
+32 位元位元組位址、32 KiB 資料、每個區塊 8 個字（32 位元組）的直接映射**寫回**快取。每一格要存資料、tag、有效位元與髒位元。
+
+(a) tag、index、offset 各幾位元？
+
+(b) 快取總共需要幾個位元？是資料大小的幾倍？
+
+<Solution>
+
+**(a) 17／10／5。(b) 281600 位元（275 Kibit），約 1.074 倍。**
+
+**(a)**
+
+1. offset：32 位元組，5 位元。
+2. 格數：<M t="32 \text{ KiB} / 32 \text{ B} = 1024 = 2^{10}" />，index 10 位元。
+3. tag：<M t="32 - 10 - 5 = 17" /> 位元。
+
+**(b)** 每一格：
+
+<M d t="\begin{aligned} &256 \,(\text{資料}) + 17 \,(\text{tag}) \\ &+ 1 \,(\text{有效}) + 1 \,(\text{髒}) = 275 \text{ 位元} \end{aligned}" />
+
+總共 <M t="1024 \times 275 = 281600" /> 位元。資料是 <M t="1024 \times 256" /> 位元，比值 <M t="275 / 256 \approx 1.074" />，多了約 7.4%。
+
+</Solution>
