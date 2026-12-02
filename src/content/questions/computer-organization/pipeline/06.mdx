@@ -1,0 +1,63 @@
+---
+subject: computer-organization
+chapter: pipeline
+order: 6
+kind: choice
+difficulty: 2
+---
+
+轉送單元的 MEM 危障條件是：
+
+```
+if (MEM/WB.RegWrite and MEM/WB.Rd ≠ 0
+    and not (EX 危障的條件成立)
+    and MEM/WB.Rd = ID/EX.Rs)
+  ForwardA = 01
+```
+
+下列哪一段程式，如果**拿掉**「not (EX 危障的條件成立)」這一項，第三道指令會算錯？
+
+(A)
+
+```
+add $1, $2, $3
+add $4, $5, $6
+add $7, $1, $8
+```
+
+(B)
+
+```
+add $1, $1, $2
+add $1, $1, $3
+add $1, $1, $4
+```
+
+(C)
+
+```
+add $0, $2, $3
+add $4, $5, $6
+add $7, $0, $8
+```
+
+(D)
+
+```
+lw  $1, 0($2)
+add $3, $4, $5
+add $6, $1, $7
+```
+
+<Solution>
+
+**(B)。**
+
+這一項處理的是「前一道和前兩道都寫同一個暫存器」：應該用比較新的那個（EX/MEM）。
+
+- (A) 只有第 1 道寫 `$1`，第三道只符合 MEM 危障，從 MEM/WB 轉送，結果正確，與那一項無關。
+- (B) 第 1、2 道都寫 `$1`。第三道在 EX 時，EX/MEM 裡是第 2 道的結果（新的），MEM/WB 裡是第 1 道的結果（舊的）。兩個條件同時成立；如果沒有排除，硬體可能選到 MEM/WB 的舊值，算錯。
+- (C) 第 1 道寫 `$0`，被「Rd ≠ 0」那一項擋下，不轉送；`$0` 永遠讀到 0，正確。
+- (D) `lw` 隔一道，資料在 MEM/WB，從那裡轉送即可，不必停頓，也只有 MEM 危障成立。
+
+</Solution>

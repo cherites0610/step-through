@@ -1,0 +1,34 @@
+---
+subject: computer-organization
+chapter: pipeline
+order: 5
+kind: fill
+difficulty: 2
+---
+
+有轉送的五級管線執行：
+
+```
+add $1, $2, $3
+sub $4, $1, $5
+and $6, $7, $1
+```
+
+ForwardA 控制 ALU 第一個輸入（rs）、ForwardB 控制第二個輸入（rt），00 表示用暫存器檔讀出的值、10 表示從 EX/MEM 轉送、01 表示從 MEM/WB 轉送。
+
+(a) `sub` 在 EX 階段時，ForwardA、ForwardB 各是多少？
+
+(b) `and` 在 EX 階段時呢？
+
+<Solution>
+
+**(a) ForwardA = 10、ForwardB = 00。(b) ForwardA = 00、ForwardB = 01。**
+
+**(a)** `sub` 在 EX 時，`add` 在 MEM，它的結果在 EX/MEM。檢查 EX 危障：EX/MEM.RegWrite = 1、EX/MEM.Rd = 1 ≠ 0、ID/EX.Rs（`sub` 的 rs）= 1，相等，所以 ForwardA = 10。`sub` 的 rt 是 `$5`，沒有相依，ForwardB = 00。
+
+**(b)** `and` 在 EX 時，`add` 在 WB（結果在 MEM/WB），`sub` 在 MEM（EX/MEM.Rd = 4）。
+
+- `and` 的 rs 是 `$7`：沒有相依，ForwardA = 00。
+- `and` 的 rt 是 `$1`：EX/MEM.Rd = 4，不相等，沒有 EX 危障；MEM/WB.Rd = 1 等於 rt，MEM 危障成立，ForwardB = 01。
+
+</Solution>

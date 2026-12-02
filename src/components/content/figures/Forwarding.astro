@@ -1,0 +1,24 @@
+---
+// 圖：sub 寫 $2，後面四道指令都讀 $2。箭頭是轉送：ALU 結果在 EX 結束就有了，直接送到後面指令的 EX。
+import PipeDiagram from './PipeDiagram.astro';
+const S = ['IF', 'ID', 'EX', 'MEM', 'WB'];
+const rows = [
+  { label: 'sub $2, $1, $3', start: 0, stages: S },
+  { label: 'and $12, $2, $5', start: 1, stages: S },
+  { label: 'or $13, $6, $2', start: 2, stages: S },
+  { label: 'add $14, $2, $2', start: 3, stages: S },
+  { label: 'sw $15, 100($2)', start: 4, stages: S },
+];
+const arrows = [
+  { from: [0, 2], to: [1, 3] },
+  { from: [0, 3], to: [2, 4] },
+] as { from: [number, number]; to: [number, number] }[];
+---
+
+<PipeDiagram
+  rows={rows}
+  cycles={9}
+  marks={[[0, 4], [3, 4]]}
+  arrows={arrows}
+  label="sub 在第 5 個週期才把 $2 寫回暫存器檔。and 在第 4 個週期的 EX 就要用，由 EX/MEM 轉送（第一個箭頭）；or 在第 5 個週期的 EX 要用，由 MEM/WB 轉送（第二個箭頭）；add 在第 5 個週期讀暫存器，和 sub 的寫回同一週期（反白），前半週期寫、後半週期讀，不必轉送；sw 已經讀得到新值"
+/>

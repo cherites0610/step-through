@@ -1,0 +1,13 @@
+---
+// 圖：只有一個記憶體時的結構危障。第 4 個週期，lw 在 MEM 讀資料、第 4 道指令在 IF 讀指令，同時要用記憶體。
+import PipeDiagram from './PipeDiagram.astro';
+const S = ['IF', 'ID', 'EX', 'MEM', 'WB'];
+const rows = [
+  { label: 'lw $1, 100($0)', start: 0, stages: S },
+  { label: '指令 2', start: 1, stages: S },
+  { label: '指令 3', start: 2, stages: S },
+  { label: '指令 4', start: 3, stages: S },
+];
+---
+
+<PipeDiagram rows={rows} cycles={8} marks={[[0, 3], [3, 3]]} label="四道指令的管線圖。第 4 個週期 lw 在 MEM 階段讀資料記憶體，同時第 4 道指令在 IF 階段讀指令；若只有一個記憶體，兩者衝突（反白的兩格）" />

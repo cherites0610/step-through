@@ -61,6 +61,11 @@ import IeeeFormat from './figures/IeeeFormat.astro';
 import FloatLine from './figures/FloatLine.astro';
 import Datapath from './figures/Datapath.astro';
 import InstrLatency from './figures/InstrLatency.astro';
+import PipelineVsSingle from './figures/PipelineVsSingle.astro';
+import StructHazard from './figures/StructHazard.astro';
+import Forwarding from './figures/Forwarding.astro';
+import LoadUse from './figures/LoadUse.astro';
+import TwoBitPredictor from './figures/TwoBitPredictor.astro';
 
 export const mdxComponents = {
   M,
@@ -125,4 +130,9 @@ export const mdxComponents = {
   FloatLine,
   Datapath,
   InstrLatency,
+  PipelineVsSingle,
+  StructHazard,
+  Forwarding,
+  LoadUse,
+  TwoBitPredictor,
 };

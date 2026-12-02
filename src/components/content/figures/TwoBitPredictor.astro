@@ -1,0 +1,51 @@
+---
+// 圖：2 位元飽和計數器分支預測器。四個狀態排成一列，實際「跳」往右移、「不跳」往左移，兩端停在原地。
+const states = [
+  { name: '強不跳', code: '00' },
+  { name: '弱不跳', code: '01' },
+  { name: '弱跳', code: '10' },
+  { name: '強跳', code: '11' },
+];
+const W = 540, R = 34, CY = 96, H = 190;
+const xs = states.map((_, i) => 84 + i * ((W - 168) / (states.length - 1)));
+const arc = (x1: number, x2: number, up: boolean) => {
+  const dir = x2 > x1 ? 1 : -1;
+  const y = up ? CY - R + 8 : CY + R - 8;
+  const sx = x1 + dir * 22, ex = x2 - dir * 22;
+  const my = up ? CY - R - 30 : CY + R + 30;
+  return `M${sx} ${y} Q${(sx + ex) / 2} ${my} ${ex} ${y}`;
+};
+const loop = (x: number, left: boolean) => {
+  const s = left ? -1 : 1;
+  return `M${x + s * 20} ${CY - 27} C${x + s * 70} ${CY - 50} ${x + s * 70} ${CY + 50} ${x + s * 20} ${CY + 27}`;
+};
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="2 位元預測器的四個狀態：強不跳、弱不跳、弱跳、強跳。分支實際跳了就往右移一格，沒跳就往左移一格，兩端停在原地。前兩個狀態預測不跳，後兩個預測跳；必須連續猜錯兩次才會改變預測">
+  <defs>
+    <marker id="tb-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {states.map((s, i) => (
+    <g>
+      <circle class="ink" cx={xs[i]} cy={CY} r={R} stroke-width={i >= 2 ? 2.5 : 1} />
+      <text x={xs[i]} y={CY - 2} text-anchor="middle">{s.name}</text>
+      <text class="mono" x={xs[i]} y={CY + 15} text-anchor="middle">{s.code}</text>
+    </g>
+  ))}
+  {xs.slice(0, -1).map((x, i) => (
+    <g>
+      <path class="ink" d={arc(x, xs[i + 1], true)} marker-end="url(#tb-arrow)" />
+      <text class="mono" x={(x + xs[i + 1]) / 2} y={CY - R - 22} text-anchor="middle">T</text>
+      <path class="ink" d={arc(xs[i + 1], x, false)} marker-end="url(#tb-arrow)" />
+      <text class="mono" x={(x + xs[i + 1]) / 2} y={CY + R + 30} text-anchor="middle">N</text>
+    </g>
+  ))}
+  <path class="ink" d={loop(xs[0], true)} marker-end="url(#tb-arrow)" />
+  <text class="mono" x={xs[0] - 62} y={CY + 4} text-anchor="middle">N</text>
+  <path class="ink" d={loop(xs[3], false)} marker-end="url(#tb-arrow)" />
+  <text class="mono" x={xs[3] + 62} y={CY + 4} text-anchor="middle">T</text>
+  <text class="mono" x={(xs[0] + xs[1]) / 2} y={H - 8} text-anchor="middle">預測：不跳</text>
+  <text class="mono" x={(xs[2] + xs[3]) / 2} y={H - 8} text-anchor="middle">預測：跳（粗框）</text>
+</svg>
