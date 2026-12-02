@@ -1,0 +1,60 @@
+---
+// 圖：三道 lw 在單週期與五級管線上的時間軸（ps）。單週期每道 800 ps；管線每階段一個 200 ps 的週期。
+const stages = [
+  ['IF', 200],
+  ['ID', 100],
+  ['EX', 200],
+  ['MEM', 200],
+  ['WB', 100],
+] as const;
+const n = 3;
+const single = stages.reduce((a, [, d]) => a + d, 0);
+const clock = Math.max(...stages.map(([, d]) => d));
+const pipeTotal = (stages.length + n - 1) * clock;
+const W = 540, LABEL_W = 56, TOP = 24, BAR = 20, GAP = 6;
+const scale = (W - LABEL_W - 24) / (n * single);
+const x = (t: number) => LABEL_W + t * scale;
+const singleTop = TOP + 18;
+const pipeTop = singleTop + n * (BAR + GAP) + 34;
+const H = pipeTop + n * (BAR + GAP) + 26;
+const ticks = Array.from({ length: (n * single) / 400 + 1 }, (_, i) => i * 400);
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`三道 lw：單週期每道 ${single} ps，共 ${n * single} ps；管線每個週期 ${clock} ps，第二道起每 ${clock} ps 完成一道，共 ${pipeTotal} ps`}>
+  {ticks.map((t) => (
+    <g>
+      <path class="axis" d={`M${x(t)} ${TOP} L${x(t)} ${H - 18}`} />
+      <text class="mono" x={x(t)} y={TOP - 6} text-anchor="middle">{t}</text>
+    </g>
+  ))}
+  <text x="0" y={singleTop - 6}>單週期</text>
+  {Array.from({ length: n }, (_, i) => {
+    let t = i * single;
+    return stages.map(([s, d]) => {
+      const g = (
+        <g>
+          <rect class="ink" x={x(t) + 1} y={singleTop + i * (BAR + GAP)} width={d * scale - 2} height={BAR} />
+          <text class="mono" x={x(t) + (d * scale) / 2} y={singleTop + i * (BAR + GAP) + 14} text-anchor="middle" style="font-size: 9px">{s}</text>
+        </g>
+      );
+      t += d;
+      return g;
+    });
+  })}
+  <text x="0" y={pipeTop - 6}>管線</text>
+  {Array.from({ length: n }, (_, i) =>
+    stages.map(([s, d], k) => {
+      const t = (i + k) * clock;
+      return (
+        <g>
+          <rect class="ink" x={x(t) + 1} y={pipeTop + i * (BAR + GAP)} width={clock * scale - 2} height={BAR} />
+          <rect x={x(t) + 1} y={pipeTop + i * (BAR + GAP)} width={d * scale - 2} height={BAR} style="fill: var(--color-stamp)" />
+          <text class="mono" x={x(t) + (clock * scale) / 2} y={pipeTop + i * (BAR + GAP) + 14} text-anchor="middle" style="font-size: 9px">{s}</text>
+        </g>
+      );
+    }),
+  )}
+  <text class="mono" x={x(n * single)} y={singleTop + n * (BAR + GAP) + 10} text-anchor="end">{n * single} ps</text>
+  <text class="mono" x={x(pipeTotal) + 4} y={pipeTop + (n - 1) * (BAR + GAP) + 14}>{pipeTotal} ps</text>
+  <text class="mono" x={LABEL_W} y={H - 4}>管線的格子：底色是該階段實際需要的時間，其餘是等滿一個週期</text>
+</svg>

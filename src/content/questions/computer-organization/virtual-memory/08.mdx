@@ -1,0 +1,33 @@
+---
+subject: computer-organization
+chapter: virtual-memory
+order: 8
+kind: calc
+difficulty: 2
+---
+
+處理器使用 4 KiB 分頁，L1 資料快取採 VIPT（虛擬索引、實體標籤），區塊 64 位元組。
+
+(a) 直接映射時，L1 最大可以多大？
+
+(b) 要做 32 KiB 的 L1，關聯度至少要幾路？此時 index 幾位元？
+
+(c) 改用 16 KiB 分頁，同樣 32 KiB 的 L1 至少要幾路？
+
+<Solution>
+
+**(a) 4 KiB。(b) 8 路，index 6 位元。(c) 2 路。**
+
+VIPT 的條件：index + 區塊位移 ≤ 頁內位移，也就是 快取大小 ÷ 關聯度 ≤ 頁大小。
+
+**(a)** 關聯度 1：快取大小 ≤ 4 KiB。
+
+**(b)** <M t="32 \text{ KiB} / \text{關聯度} \le 4 \text{ KiB}" />，關聯度 ≥ 8。檢查位元：
+
+- 區塊位移：64 位元組，6 位元。
+- 集合數：<M t="32 \text{ KiB} / (64 \text{ B} \times 8) = 64" />，index 6 位元。
+- 6 + 6 = 12，剛好等於 4 KiB 分頁的頁內位移。
+
+**(c)** <M t="32 / 16 = 2" />，至少 2 路。分頁越大，VIPT 快取在同樣的關聯度下可以越大。
+
+</Solution>

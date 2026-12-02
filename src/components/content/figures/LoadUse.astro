@@ -1,0 +1,17 @@
+---
+// 圖：load-use 危障。lw 的資料要到 MEM 結束才有，下一道指令的 EX 只能延後一個週期再由 MEM/WB 轉送。
+import PipeDiagram from './PipeDiagram.astro';
+const rows = [
+  { label: 'lw $2, 20($1)', start: 0, stages: ['IF', 'ID', 'EX', 'MEM', 'WB'] },
+  { label: 'and $4, $2, $5', start: 1, stages: ['IF', 'ID', '停頓', 'EX', 'MEM', 'WB'] },
+  { label: 'or $8, $2, $6', start: 2, stages: ['IF', '停頓', 'ID', 'EX', 'MEM', 'WB'] },
+];
+const arrows = [{ from: [0, 3], to: [1, 4] }] as { from: [number, number]; to: [number, number] }[];
+---
+
+<PipeDiagram
+  rows={rows}
+  cycles={8}
+  arrows={arrows}
+  label="lw 在第 4 個週期的 MEM 結束才讀出 $2。and 的 EX 原本在第 4 個週期，資料還沒到，只能停頓一個週期，第 5 個週期再由 MEM/WB 轉送；後面的 or 也跟著晚一個週期"
+/>

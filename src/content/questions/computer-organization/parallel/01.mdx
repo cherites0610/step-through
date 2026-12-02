@@ -1,0 +1,28 @@
+---
+subject: computer-organization
+chapter: parallel
+order: 1
+kind: choice
+difficulty: 1
+---
+
+依 Flynn 分類，下列配對何者**錯誤**？
+
+(A) 傳統的單核心處理器：SISD
+
+(B) 一道 AVX 指令同時把 8 對浮點數相加：SIMD
+
+(C) 8 核心處理器，各核心執行不同的執行緒：MISD
+
+(D) 由 1000 台電腦組成、各自執行程式的叢集：MIMD
+
+<Solution>
+
+**(C)。**
+
+- (A) 正確：一個指令流、一個資料流。
+- (B) 正確：一道指令（單指令流）對多筆資料做同樣的運算。
+- (C) **錯誤**：各核心有自己的指令流、處理各自的資料，是 **MIMD**。MISD 是「多個指令流處理同一個資料流」，幾乎沒有實際產品。
+- (D) 正確：多個指令流、多個資料流。
+
+</Solution>

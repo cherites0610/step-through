@@ -59,6 +59,28 @@ import TwosWheel from './figures/TwosWheel.astro';
 import RippleAdder from './figures/RippleAdder.astro';
 import IeeeFormat from './figures/IeeeFormat.astro';
 import FloatLine from './figures/FloatLine.astro';
+import Datapath from './figures/Datapath.astro';
+import InstrLatency from './figures/InstrLatency.astro';
+import PipelineVsSingle from './figures/PipelineVsSingle.astro';
+import StructHazard from './figures/StructHazard.astro';
+import Forwarding from './figures/Forwarding.astro';
+import LoadUse from './figures/LoadUse.astro';
+import TwoBitPredictor from './figures/TwoBitPredictor.astro';
+import MemHierarchy from './figures/MemHierarchy.astro';
+import BlockPlacement from './figures/BlockPlacement.astro';
+import AddressFields from './figures/AddressFields.astro';
+import PageTranslation from './figures/PageTranslation.astro';
+import TwoLevelTable from './figures/TwoLevelTable.astro';
+import TlbFlow from './figures/TlbFlow.astro';
+import Vipt from './figures/Vipt.astro';
+import DiskGeometry from './figures/DiskGeometry.astro';
+import RaidLayout from './figures/RaidLayout.astro';
+import IoOverhead from './figures/IoOverhead.astro';
+import Handshake from './figures/Handshake.astro';
+import DualIssue from './figures/DualIssue.astro';
+import IssueSlots from './figures/IssueSlots.astro';
+import Flynn from './figures/Flynn.astro';
+import MsiStates from './figures/MsiStates.astro';
 
 export const mdxComponents = {
   M,
@@ -121,4 +143,26 @@ export const mdxComponents = {
   RippleAdder,
   IeeeFormat,
   FloatLine,
+  Datapath,
+  InstrLatency,
+  PipelineVsSingle,
+  StructHazard,
+  Forwarding,
+  LoadUse,
+  TwoBitPredictor,
+  MemHierarchy,
+  BlockPlacement,
+  AddressFields,
+  PageTranslation,
+  TwoLevelTable,
+  TlbFlow,
+  Vipt,
+  DiskGeometry,
+  RaidLayout,
+  IoOverhead,
+  Handshake,
+  DualIssue,
+  IssueSlots,
+  Flynn,
+  MsiStates,
 };

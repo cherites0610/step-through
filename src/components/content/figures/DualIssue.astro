@@ -1,0 +1,54 @@
+---
+// 圖：雙發射 MIPS 的排程。每個週期一個發射包：左槽 ALU 或分支、右槽 lw 或 sw；空槽（nop）畫虛線框。
+// 左：原本的迴圈（4 週期 5 道）；右：展開 4 次並重新命名暫存器（8 週期 14 道）。
+const panels = [
+  {
+    name: '原本：4 週期、5 道',
+    rows: [
+      [null, 'lw $t0,0($s1)'],
+      ['addi $s1,$s1,-4', null],
+      ['addu $t0,$t0,$s2', null],
+      ['bne $s1,$0,Loop', 'sw $t0,4($s1)'],
+    ],
+  },
+  {
+    name: '展開 4 次：8 週期、14 道',
+    rows: [
+      ['addi $s1,$s1,-16', 'lw $t0,0($s1)'],
+      [null, 'lw $t1,12($s1)'],
+      ['addu $t0,$t0,$s2', 'lw $t2,8($s1)'],
+      ['addu $t1,$t1,$s2', 'lw $t3,4($s1)'],
+      ['addu $t2,$t2,$s2', 'sw $t0,16($s1)'],
+      ['addu $t3,$t3,$s2', 'sw $t1,12($s1)'],
+      [null, 'sw $t2,8($s1)'],
+      ['bne $s1,$0,Loop', 'sw $t3,4($s1)'],
+    ],
+  },
+] as { name: string; rows: (string | null)[][] }[];
+const W = 540, CW = 116, RH = 22, TOP = 40, PANEL = 2 * CW + 24, GAP = W - 2 * PANEL;
+const H = TOP + Math.max(...panels.map((p) => p.rows.length)) * RH + 8;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="雙發射排程。原本的迴圈 4 個週期只發出 5 道指令，有 3 個空槽；展開 4 次、用 t0 到 t3 四個暫存器之後，8 個週期發出 14 道指令，只剩 2 個空槽，每週期平均 1.75 道">
+  {panels.map((p, k) => {
+    const x0 = k * (PANEL + GAP);
+    return (
+      <g>
+        <text x={x0} y={TOP - 24}>{p.name}</text>
+        <text class="mono" x={x0 + 24 + CW / 2} y={TOP - 6} text-anchor="middle">ALU／分支</text>
+        <text class="mono" x={x0 + 24 + CW * 1.5} y={TOP - 6} text-anchor="middle">lw／sw</text>
+        {p.rows.map((r, i) => (
+          <g>
+            <text class="mono" x={x0 + 16} y={TOP + i * RH + 15} text-anchor="end">{i + 1}</text>
+            {r.map((ins, j) => (
+              <g>
+                <rect class="ink" x={x0 + 24 + j * CW + 1} y={TOP + i * RH + 1} width={CW - 2} height={RH - 2} stroke-dasharray={ins ? undefined : '3 3'} />
+                <text class="mono" x={x0 + 24 + j * CW + 5} y={TOP + i * RH + 15} style="font-size: 10px">{ins ?? 'nop'}</text>
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    );
+  })}
+</svg>

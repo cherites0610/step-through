@@ -1,0 +1,33 @@
+---
+subject: computer-organization
+chapter: parallel
+order: 8
+kind: fill
+difficulty: 2
+---
+
+兩個核心 P1、P2 各有寫回快取，使用 MSI 監聽協定。X 在記憶體中的初值是 0，一開始兩個快取都沒有 X。依序執行：
+
+1. P1 讀 X
+2. P2 讀 X
+3. P2 寫 X = 5
+4. P1 讀 X
+5. P1 寫 X = 7
+
+寫出每一步之後 P1、P2 中 X 的狀態、匯流排上的動作，以及記憶體中 X 的值。
+
+<Solution>
+
+| 步驟 | 匯流排 | P1 | P2 | 記憶體 |
+|---|---|---|---|---|
+| 1. P1 讀 | BusRd | S | I | 0 |
+| 2. P2 讀 | BusRd | S | S | 0 |
+| 3. P2 寫 5 | BusUpgr | I | M | 0 |
+| 4. P1 讀 | BusRd，P2 寫回 | S | S | 5 |
+| 5. P1 寫 7 | BusUpgr | M | I | 5 |
+
+- 第 3 步：P2 原本是 S，寫入前發出 BusUpgr，讓 P1 的複本無效。寫回快取，記憶體還是 0。
+- 第 4 步：P1 讀失誤；P2 監聽到 BusRd，自己是 M，先把 5 寫回記憶體（同時提供給 P1），降為 S。P1 讀到 5。
+- 第 5 步：P1 是 S，寫入前發出 BusUpgr，P2 變 I。記憶體仍是 5，最新的 7 只在 P1 的快取裡。
+
+</Solution>

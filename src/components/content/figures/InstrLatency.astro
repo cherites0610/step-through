@@ -1,0 +1,56 @@
+---
+// 圖：各類指令在單週期資料路徑上經過的階段與總延遲（ps）。時脈週期由最長的 lw 決定。
+const stage = { 取指: 200, 讀: 100, ALU: 200, 記憶體: 200, 寫: 100 } as const;
+type S = keyof typeof stage;
+const rows: { name: string; s: S[] }[] = [
+  { name: 'R 型', s: ['取指', '讀', 'ALU', '寫'] },
+  { name: 'lw', s: ['取指', '讀', 'ALU', '記憶體', '寫'] },
+  { name: 'sw', s: ['取指', '讀', 'ALU', '記憶體'] },
+  { name: 'beq', s: ['取指', '讀', 'ALU'] },
+  { name: 'j', s: ['取指'] },
+];
+const total = (r: (typeof rows)[number]) => r.s.reduce((a, k) => a + stage[k], 0);
+const clock = Math.max(...rows.map(total));
+const W = 540, LABEL_W = 48, SCALE = 0.5, BAR_H = 24, ROW = 36, TOP = 26;
+const H = TOP + rows.length * ROW + 6;
+const cx = LABEL_W + clock * SCALE;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${rows.map((r) => `${r.name} ${total(r)} ps`).join('、')}；單週期的時脈週期必須是最長的 ${clock} ps`}>
+  {Array.from({ length: clock / 100 + 1 }, (_, i) => (
+    <g>
+      <path class="axis" d={`M${LABEL_W + i * 100 * SCALE} ${TOP - 6} L${LABEL_W + i * 100 * SCALE} ${H - 4}`} />
+      {i % 2 === 0 && <text class="mono" x={LABEL_W + i * 100 * SCALE} y={TOP - 10} text-anchor="middle">{i * 100}</text>}
+    </g>
+  ))}
+  {rows.map((r, j) => {
+    const y = TOP + j * ROW;
+    let x = LABEL_W;
+    return (
+      <g>
+        <text x="0" y={y + 17}>{r.name}</text>
+        {r.s.map((k) => {
+          const w = stage[k] * SCALE;
+          const g = (
+            <g>
+              <rect class="ink" x={x + 1} y={y} width={w - 2} height={BAR_H} style="fill: var(--color-paper)" />
+              <text class="mono" x={x + w / 2} y={y + 16} text-anchor="middle">{k}</text>
+            </g>
+          );
+          x += w;
+          return g;
+        })}
+        <text class="mono" x={x + 8} y={y + 16}>{total(r)}</text>
+      </g>
+    );
+  })}
+  <path class="ink" stroke-dasharray="4 3" d={`M${cx} ${TOP - 4} L${cx} ${H - 4}`} />
+  <text class="mono" x={cx + 4} y={H - 8}>時脈 {clock} ps</text>
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>指令</th><th>經過的階段</th><th>延遲（ps）</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{r.name}</td><td>{r.s.join(' + ')}</td><td>{total(r)}</td></tr>)}</tbody>
+  </table>
+</details>

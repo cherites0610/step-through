@@ -1,0 +1,38 @@
+---
+// 圖：RAID 4 與 RAID 5 的資料配置（5 顆磁碟、4 個條帶）。D 是資料區塊、P 是同位區塊（反白）。RAID 4 的同位都在最後一顆；RAID 5 輪流放。
+const disks = 5, stripes = 4;
+const W = 540, CW = 44, CH = 24, TOP = 40, GAP = 50;
+const panelW = disks * CW;
+const layouts = [
+  { name: 'RAID 4', parity: (_s: number) => disks - 1 },
+  { name: 'RAID 5', parity: (s: number) => disks - 1 - (s % disks) },
+];
+const H = TOP + stripes * CH + 40;
+const X0 = (W - (2 * panelW + GAP)) / 2;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="5 顆磁碟、4 個條帶。RAID 4 每個條帶的同位區塊都放在第 5 顆磁碟，所有寫入都要更新那一顆；RAID 5 把同位區塊輪流放在不同磁碟（第一個條帶在第 5 顆、第二個在第 4 顆……），寫入的負擔分散">
+  {layouts.map((l, k) => {
+    const x0 = X0 + k * (panelW + GAP);
+    let d = 0;
+    return (
+      <g>
+        <text x={x0 + panelW / 2} y={TOP - 22} text-anchor="middle">{l.name}</text>
+        {Array.from({ length: disks }, (_, j) => <text class="mono" x={x0 + j * CW + CW / 2} y={TOP - 6} text-anchor="middle">碟{j}</text>)}
+        {Array.from({ length: stripes }, (_, s) =>
+          Array.from({ length: disks }, (_, j) => {
+            const p = l.parity(s) === j;
+            const label = p ? `P${s}` : `D${d++}`;
+            return (
+              <g>
+                <rect class="ink" x={x0 + j * CW + 1} y={TOP + s * CH + 1} width={CW - 2} height={CH - 2} style={p ? 'fill: var(--color-ink)' : undefined} />
+                <text class="mono" x={x0 + j * CW + CW / 2} y={TOP + s * CH + 16} text-anchor="middle" style={p ? 'fill: var(--color-paper)' : undefined}>{label}</text>
+              </g>
+            );
+          }),
+        )}
+      </g>
+    );
+  })}
+  <text class="mono" x={W / 2} y={H - 8} text-anchor="middle">P0 = D0 ⊕ D1 ⊕ D2 ⊕ D3，以此類推</text>
+</svg>

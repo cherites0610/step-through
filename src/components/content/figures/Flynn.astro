@@ -1,0 +1,25 @@
+---
+// 圖：Flynn 分類。依「指令流」與「資料流」各是一個還是多個，分成四類。
+const cells = [
+  { r: 0, c: 0, k: 'SISD', ex: '傳統單核心處理器' },
+  { r: 0, c: 1, k: 'SIMD', ex: '向量處理器、多媒體擴充指令、GPU' },
+  { r: 1, c: 0, k: 'MISD', ex: '幾乎沒有實際產品' },
+  { r: 1, c: 1, k: 'MIMD', ex: '多核心處理器、叢集' },
+];
+const W = 540, X0 = 110, Y0 = 46, CW = 210, CH = 70;
+const H = Y0 + 2 * CH + 8;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Flynn 分類：單指令單資料 SISD（傳統單核心）、單指令多資料 SIMD（向量、GPU）、多指令單資料 MISD（幾乎沒有產品）、多指令多資料 MIMD（多核心、叢集）">
+  <text class="mono" x={X0 + CW / 2} y={Y0 - 10} text-anchor="middle">單一資料流</text>
+  <text class="mono" x={X0 + CW * 1.5} y={Y0 - 10} text-anchor="middle">多個資料流</text>
+  <text class="mono" x={X0 - 10} y={Y0 + CH / 2 + 4} text-anchor="end">單一指令流</text>
+  <text class="mono" x={X0 - 10} y={Y0 + CH * 1.5 + 4} text-anchor="end">多個指令流</text>
+  {cells.map((c) => (
+    <g>
+      <rect class="ink" x={X0 + c.c * CW} y={Y0 + c.r * CH} width={CW} height={CH} stroke-width={c.k === 'MIMD' || c.k === 'SIMD' ? 2 : 1} />
+      <text x={X0 + c.c * CW + CW / 2} y={Y0 + c.r * CH + 30} text-anchor="middle" style="font-size: 16px">{c.k}</text>
+      <text class="mono" x={X0 + c.c * CW + CW / 2} y={Y0 + c.r * CH + 50} text-anchor="middle">{c.ex}</text>
+    </g>
+  ))}
+</svg>

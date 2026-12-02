@@ -89,9 +89,9 @@ test('sitemap：只有有內容、可索引的 zh-TW 網址，每個都有 lastm
   expect(locs).toContain(`${SITE}/zh-TW/`);
   for (const t of topics) expect(locs).toContain(`${SITE}${unitUrl(t)}`);
   // 有內容的章節與科目在；還沒有內容的不在
-  for (const path of ['data-structures/basics/', 'data-structures/sorting/', 'databases/', 'databases/intro/', 'computer-organization/isa/'])
+  for (const path of ['data-structures/basics/', 'data-structures/sorting/', 'databases/', 'databases/intro/', 'computer-organization/isa/', 'computer-organization/cache/'])
     expect(locs).toContain(`${SITE}/zh-TW/${path}`);
-  for (const path of ['algorithms/', 'algorithms/analysis/', 'data-structures/graphs/', 'computer-organization/cache/'])
+  for (const path of ['algorithms/', 'algorithms/analysis/', 'data-structures/graphs/', 'discrete-math/logic/'])
     expect(locs).not.toContain(`${SITE}/zh-TW/${path}`);
   expect(xml).not.toContain('/en/');
   expect(xml).not.toContain('hreflang');
@@ -105,7 +105,7 @@ test('sitemap：只有有內容、可索引的 zh-TW 網址，每個都有 lastm
 });
 
 test('還沒有內容的章節與科目：noindex、沒有 canonical；有內容的章節正常', async ({ request }) => {
-  for (const path of ['/zh-TW/algorithms/analysis/', '/zh-TW/algorithms/', '/zh-TW/computer-organization/cache/']) {
+  for (const path of ['/zh-TW/algorithms/analysis/', '/zh-TW/algorithms/', '/zh-TW/discrete-math/logic/']) {
     const html = await (await request.get(path)).text();
     expect(html, path).toContain('name="robots" content="noindex"');
     expect(html, path).not.toContain('rel="canonical"');

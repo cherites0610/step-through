@@ -1,0 +1,51 @@
+---
+// 圖：非同步匯流排的交握（I/O 裝置向記憶體讀一個字）。三條控制線 ReadReq、Ack、DataRdy 與資料線；數字是七個步驟發生的位置。
+const W = 540, LABEL_W = 70, TOP = 26, LANE = 46, HI = 8, LO = 30;
+const T = (k: number) => LABEL_W + 12 + k * 50; // 第 k 個事件的時間點
+// 每條線：轉變發生的事件編號（從低開始，交替變高、變低）
+const lanes = [
+  { name: 'ReadReq', edges: [0, 2] },
+  { name: 'Ack', edges: [1, 3, 5, 7] },
+  { name: 'DataRdy', edges: [4, 6] },
+];
+const end = T(8);
+const H = TOP + (lanes.length + 1) * LANE + 10;
+const wave = (edges: number[], y0: number) => {
+  let hi = false, x = LABEL_W, d = `M${x} ${y0 + LO}`;
+  for (const e of edges) {
+    d += ` L${T(e)} ${y0 + (hi ? HI : LO)} L${T(e) + 6} ${y0 + (hi ? LO : HI)}`;
+    hi = !hi;
+  }
+  return d + ` L${end} ${y0 + (hi ? HI : LO)}`;
+};
+const dataY = TOP + lanes.length * LANE;
+// 資料線上的兩段：位址（0～2）、資料（4～6）
+const bus = [
+  { a: 0, b: 2, t: '位址' },
+  { a: 4, b: 6, t: '資料' },
+];
+const steps = [1, 2, 3, 4, 5, 6, 7];
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="交握的七個步驟：裝置拉高 ReadReq 並送出位址；1 記憶體讀到位址後拉高 Ack；2 裝置看到 Ack，放下 ReadReq 與位址；3 記憶體看到 ReadReq 放下，放下 Ack；4 記憶體放上資料並拉高 DataRdy；5 裝置讀走資料並拉高 Ack；6 記憶體看到 Ack，放下 DataRdy 與資料；7 裝置看到 DataRdy 放下，放下 Ack">
+  {lanes.map((l, i) => (
+    <g>
+      <text class="mono" x="0" y={TOP + i * LANE + 24}>{l.name}</text>
+      <path class="ink" stroke-width="2" d={wave(l.edges, TOP + i * LANE)} />
+    </g>
+  ))}
+  <text class="mono" x="0" y={dataY + 24}>資料線</text>
+  <path class="axis" d={`M${LABEL_W} ${dataY + 19} L${end} ${dataY + 19}`} />
+  {bus.map((b) => (
+    <g>
+      <path class="ink" d={`M${T(b.a)} ${dataY + 19} L${T(b.a) + 6} ${dataY + HI} L${T(b.b)} ${dataY + HI} L${T(b.b) + 6} ${dataY + 19} L${T(b.b)} ${dataY + LO} L${T(b.a) + 6} ${dataY + LO} Z`} />
+      <text class="mono" x={(T(b.a) + T(b.b)) / 2 + 3} y={dataY + 23} text-anchor="middle">{b.t}</text>
+    </g>
+  ))}
+  {steps.map((s) => (
+    <g>
+      <path class="axis" stroke-dasharray="2 3" d={`M${T(s) + 3} ${TOP - 4} L${T(s) + 3} ${H - 6}`} />
+      <text class="mono" x={T(s) + 3} y={TOP - 8} text-anchor="middle">{s}</text>
+    </g>
+  ))}
+</svg>

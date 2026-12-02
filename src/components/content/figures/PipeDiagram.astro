@@ -1,0 +1,61 @@
+---
+// 圖：管線時空圖（多週期管線圖）。每列一道指令，每欄一個時脈週期，格子寫指令在那個週期的階段。
+// 「停頓」畫成虛線框；marks 是要反白的格子；arrows 是轉送（從某格的右緣送到另一格的左緣）。
+interface Row {
+  label: string;
+  start: number; // 從第幾個週期開始（0 起算）
+  stages: string[];
+}
+interface Props {
+  rows: Row[];
+  cycles: number;
+  marks?: [number, number][]; // [列, 週期]
+  arrows?: { from: [number, number]; to: [number, number] }[];
+  label: string; // aria-label
+  labelW?: number;
+}
+const { rows, cycles, marks = [], arrows = [], label, labelW = 150 } = Astro.props;
+const W = 540, TOP = 22, ROW = 30, CH = 22;
+const cw = (W - labelW) / cycles;
+const H = TOP + rows.length * ROW + 4;
+const cx = (c: number) => labelW + c * cw;
+const cy = (r: number) => TOP + r * ROW;
+const marked = (r: number, c: number) => marks.some(([a, b]) => a === r && b === c);
+const stall = (s: string) => s === '停頓';
+const id = `pd-${Math.abs([...label].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7))}`;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <defs>
+    <marker id={id} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {Array.from({ length: cycles }, (_, c) => <text class="mono" x={cx(c) + cw / 2} y={TOP - 8} text-anchor="middle">CC{c + 1}</text>)}
+  {rows.map((r, i) => (
+    <g>
+      <text class="mono" x="0" y={cy(i) + CH / 2 + 4}>{r.label}</text>
+      {r.stages.map((s, k) => {
+        const c = r.start + k;
+        const on = marked(i, c);
+        return (
+          <g>
+            <rect
+              class="ink"
+              x={cx(c) + 2}
+              y={cy(i)}
+              width={cw - 4}
+              height={CH}
+              stroke-dasharray={stall(s) ? '3 3' : undefined}
+              style={on ? 'fill: var(--color-ink)' : undefined}
+            />
+            <text class="mono" x={cx(c) + cw / 2} y={cy(i) + CH / 2 + 4} text-anchor="middle" style={on ? 'fill: var(--color-paper)' : undefined}>{s}</text>
+          </g>
+        );
+      })}
+    </g>
+  ))}
+  {arrows.map(({ from: [r1, c1], to: [r2, c2] }) => (
+    <path class="ink" stroke-width="2" d={`M${cx(c1) + cw - 4} ${cy(r1) + CH} L${cx(c2) + 6} ${cy(r2) + 2}`} marker-end={`url(#${id})`} />
+  ))}
+</svg>

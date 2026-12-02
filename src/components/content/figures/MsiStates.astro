@@ -1,0 +1,57 @@
+---
+// 圖：MSI 快取一致性協定的狀態圖。實線是自己處理器的讀寫引起的轉移，虛線是監聽到匯流排上別人的動作引起的轉移。
+const R = 34;
+const S = {
+  M: { x: 270, y: 56, n: 'M', d: '已修改' },
+  S: { x: 450, y: 200, n: 'S', d: '共享' },
+  I: { x: 90, y: 200, n: 'I', d: '無效' },
+} as const;
+type K = keyof typeof S;
+// from → to：彎曲的方向（1 或 -1）、標籤、是否為監聽
+const edges: { a: K; b: K; bend: number; t: string; snoop?: boolean }[] = [
+  { a: 'I', b: 'S', bend: 1, t: '讀失誤／BusRd' },
+  { a: 'S', b: 'I', bend: 1, t: '別人寫', snoop: true },
+  { a: 'I', b: 'M', bend: 1, t: '寫／BusRdX' },
+  { a: 'M', b: 'I', bend: 1, t: '別人寫：寫回', snoop: true },
+  { a: 'S', b: 'M', bend: 1, t: '寫／BusUpgr' },
+  { a: 'M', b: 'S', bend: 1, t: '別人讀：寫回', snoop: true },
+];
+const curve = (a: K, b: K, bend: number) => {
+  const p = S[a], q = S[b];
+  const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy);
+  const nx = -dy / len, ny = dx / len;
+  const off = 22 * bend;
+  const sx = p.x + (dx / len) * R + nx * 10 * bend, sy = p.y + (dy / len) * R + ny * 10 * bend;
+  const ex = q.x - (dx / len) * (R + 2) + nx * 10 * bend, ey = q.y - (dy / len) * (R + 2) + ny * 10 * bend;
+  const cx = (p.x + q.x) / 2 + nx * off, cy = (p.y + q.y) / 2 + ny * off;
+  return { d: `M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}`, lx: (p.x + q.x) / 2 + nx * (off + 14), ly: (p.y + q.y) / 2 + ny * (off + 14) };
+};
+const W = 540, H = 300;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="MSI 協定：無效狀態讀失誤時發出 BusRd 變成共享，寫入時發出 BusRdX 變成已修改；共享狀態寫入時發出 BusUpgr 變成已修改，監聽到別人寫就變成無效；已修改狀態監聽到別人讀就寫回並變成共享，監聽到別人寫就寫回並變成無效。共享與已修改狀態讀取命中都不變，已修改狀態寫入命中也不變">
+  <defs>
+    <marker id="msi-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  {edges.map((e) => {
+    const c = curve(e.a, e.b, e.bend);
+    return (
+      <g>
+        <path class="ink" d={c.d} stroke-dasharray={e.snoop ? '5 4' : undefined} marker-end="url(#msi-arrow)" />
+        <text class="mono" x={c.lx} y={c.ly + 4} text-anchor="middle" style="font-size: 10px; paint-order: stroke; stroke: var(--color-paper); stroke-width: 4px">{e.t}</text>
+      </g>
+    );
+  })}
+  {(Object.keys(S) as K[]).map((k) => (
+    <g>
+      <circle class="ink" cx={S[k].x} cy={S[k].y} r={R} stroke-width="2" style="fill: var(--color-paper)" />
+      <text x={S[k].x} y={S[k].y - 2} text-anchor="middle" style="font-size: 16px">{S[k].n}</text>
+      <text class="mono" x={S[k].x} y={S[k].y + 15} text-anchor="middle">{S[k].d}</text>
+    </g>
+  ))}
+  <text class="mono" x="8" y={H - 22}>實線：自己的處理器讀寫</text>
+  <text class="mono" x="8" y={H - 6}>虛線：監聽到別人的匯流排動作</text>
+  <text class="mono" x={W - 8} y={H - 6} text-anchor="end">讀命中（S、M）與寫命中（M）不改變狀態</text>
+</svg>

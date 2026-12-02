@@ -1,0 +1,30 @@
+---
+subject: computer-organization
+chapter: datapath
+order: 2
+kind: fill
+difficulty: 1
+---
+
+ALU 控制單元依 ALUOp 與 funct 產生 4 位元的控制碼（AND 0000、OR 0001、加 0010、減 0110、slt 0111）。寫出下列情況的 ALU 控制碼，並說明是哪一道指令：
+
+(a) ALUOp = 00
+
+(b) ALUOp = 01
+
+(c) ALUOp = 10，funct = 100010
+
+(d) ALUOp = 10，funct = 101010
+
+<Solution>
+
+**(a) 0010　(b) 0110　(c) 0110　(d) 0111。**
+
+- **(a)** ALUOp = 00 是 `lw` 或 `sw`：ALU 要算 rs + 位移，做加法，不看 funct。
+- **(b)** ALUOp = 01 是 `beq`：ALU 做 rs − rt，再看 Zero 判斷是否相等，所以是減法。
+- **(c)** ALUOp = 10 是 R 型，運算由 funct 決定。funct 100010 是 `sub`，減法。
+- **(d)** funct 101010 是 `slt`，控制碼 0111。
+
+這就是兩層解碼：主控制單元只看 op 給出 ALUOp，只有 R 型才需要再看 funct。
+
+</Solution>

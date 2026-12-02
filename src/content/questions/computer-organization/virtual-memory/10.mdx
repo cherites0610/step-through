@@ -1,0 +1,29 @@
+---
+subject: computer-organization
+chapter: virtual-memory
+order: 10
+kind: calc
+difficulty: 2
+---
+
+存取主記憶體需要 100 ns；發生分頁錯誤時，處理（含讀磁碟）平均需要 8 ms。忽略 TLB 與快取。
+
+(a) 分頁錯誤率為 <M t="p" /> 時，有效存取時間是多少？
+
+(b) 要讓有效存取時間不超過 110 ns（慢不到 10%），<M t="p" /> 最多是多少？
+
+<Solution>
+
+**(a) <M t="100 + 7999900\,p" /> ns。(b) 約 <M t="1.25 \times 10^{-6}" />，也就是大約每 80 萬次存取最多一次分頁錯誤。**
+
+**(a)** 沒有分頁錯誤：100 ns；有分頁錯誤：8 ms = 8000000 ns。
+
+<M d t="\begin{aligned} \text{時間} &= (1 - p) \times 100 \\ &\quad + p \times 8000000 \\ &= 100 + 7999900\,p \end{aligned}" />
+
+**(b)**
+
+<M d t="\begin{aligned} 100 + 7999900\,p &\le 110 \\ p &\le \frac{10}{7999900} \\ &\approx 1.25 \times 10^{-6} \end{aligned}" />
+
+<M t="1 / (1.25 \times 10^{-6}) = 800000" />。分頁錯誤的代價是主記憶體的 8 萬倍，錯誤率必須極低，這也是虛擬記憶體採全關聯、寫回、大分頁的原因。
+
+</Solution>

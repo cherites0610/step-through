@@ -1,0 +1,44 @@
+---
+// 圖：二層分頁表。外層 10 位元選外層表的一項，指到一張內層表；中間 10 位元選內層表的一項，得到實體頁號。沒用到的區域不配置內層表。
+const outerUsed = [1, 2, 511];
+const W = 540, TOP = 40, RH = 18;
+const outer = { x: 150, w: 90 };
+const innerX = 360, innerW = 90;
+const rows = [0, 1, 2, 3, '…', 511, '…', 1023] as const;
+const rowY = (i: number) => TOP + 26 + i * RH;
+const H = TOP + 26 + rows.length * RH + 30;
+const inners = outerUsed.map((o, k) => ({ o, y: TOP + 20 + k * 56 }));
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="二層分頁表：虛擬位址分成 10、10、12 位元。最高 10 位元查外層表（1024 項），外層表的每一項指向一張內層表；中間 10 位元查內層表得到實體頁號。只有程式用到的區域（例如外層第 1、2、511 項）才配置內層表，其他項標為無效">
+  <defs>
+    <marker id="tl-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
+    </marker>
+  </defs>
+  <text class="mono" x="0" y="16">虛擬位址 = 外層 10 | 內層 10 | 位移 12</text>
+  <text x={outer.x} y={TOP + 16}>外層表</text>
+  {rows.map((r, i) => {
+    const used = typeof r === 'number' && outerUsed.includes(r);
+    return (
+      <g>
+        <text class="mono" x={outer.x - 8} y={rowY(i) + 13} text-anchor="end">{r}</text>
+        {r !== '…' && <rect class="ink" x={outer.x} y={rowY(i)} width={outer.w} height={RH} stroke-dasharray={used ? undefined : '3 3'} />}
+        <text class="mono" x={outer.x + outer.w / 2} y={rowY(i) + 13} text-anchor="middle">{r === '…' ? '⋮' : used ? '指標' : '無效'}</text>
+      </g>
+    );
+  })}
+  {inners.map(({ o, y }) => {
+    const i = rows.indexOf(o as never);
+    return (
+      <g>
+        <rect class="ink" x={innerX} y={y} width={innerW} height="44" />
+        <text x={innerX + innerW / 2} y={y + 18} text-anchor="middle">內層表</text>
+        <text class="mono" x={innerX + innerW / 2} y={y + 34} text-anchor="middle">1024 項</text>
+        <path class="ink" d={`M${outer.x + outer.w} ${rowY(i) + RH / 2} L${innerX - 2} ${y + 22}`} marker-end="url(#tl-arrow)" />
+      </g>
+    );
+  })}
+  <text class="mono" x={innerX + innerW + 8} y={inners[0].y + 26}>→ 實體頁號</text>
+  <text class="mono" x={outer.x} y={H - 6}>虛線：沒用到的區域，不配置內層表</text>
+</svg>
