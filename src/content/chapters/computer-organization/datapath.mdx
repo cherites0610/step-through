@@ -197,7 +197,7 @@ RegDst = 0、ALUSrc = 1、MemtoReg = 0、RegWrite = 1、MemRead = 0、MemWrite =
 | 暫存器檔（讀或寫） | 100 ps |
 | ALU | 200 ps |
 
-（ps 是皮秒，<M t="10^{-12}" /> 秒。）把每類指令經過的元件延遲相加：
+（ps 是皮秒，<M t="10^{-12}" /> 秒。）把每類指令經過的元件延遲相加（圖 4-3）：
 
 <Figure no="4-3" caption="各類指令經過的階段與延遲。lw 經過全部五個階段，最長（800 ps），所以時脈週期是 800 ps；j 只要 200 ps，也得等滿一整個週期。">
   <InstrLatency />
