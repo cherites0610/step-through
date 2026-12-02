@@ -1,0 +1,73 @@
+---
+// 圖：四發射處理器在 8 個週期內的發射槽。字母是哪一個執行緒（A、B、C）的指令，空白是浪費的槽。
+// 每個執行緒每個週期「可以發出」幾道指令是資料（0 表示停頓）；四種方式依各自的規則從資料算出每格。
+const ready: Record<string, number[]> = {
+  A: [2, 3, 0, 0, 0, 1, 2, 1],
+  B: [1, 0, 2, 3, 1, 0, 0, 2],
+  C: [0, 2, 1, 0, 2, 3, 1, 0],
+};
+const WIDTH = 4, cycles = 8;
+type Grid = string[][];
+const empty = (): Grid => Array.from({ length: cycles }, () => []);
+// 單執行緒超純量：只有 A
+const single = empty().map((_, c) => Array(ready.A[c]).fill('A'));
+// 粗粒度：一直執行同一個執行緒，遇到停頓（可發出 0 道）時那個週期浪費掉，下一個週期換下一個執行緒
+const coarse = (() => {
+  const g = empty(), order = ['A', 'B', 'C'];
+  let k = 0;
+  for (let c = 0; c < cycles; c++) {
+    const t = order[k];
+    if (ready[t][c] > 0) g[c] = Array(ready[t][c]).fill(t);
+    else k = (k + 1) % order.length;
+  }
+  return g;
+})();
+// 細粒度：每個週期輪到下一個執行緒，停頓的跳過
+const fine = (() => {
+  const g = empty(), order = ['A', 'B', 'C'];
+  let k = 0;
+  for (let c = 0; c < cycles; c++) {
+    for (let tries = 0; tries < order.length; tries++) {
+      const t = order[(k + tries) % order.length];
+      if (ready[t][c] > 0) { g[c] = Array(ready[t][c]).fill(t); k = (k + tries + 1) % order.length; break; }
+    }
+  }
+  return g;
+})();
+// 同時多執行緒：每個週期依 A、B、C 的順序把槽填滿
+const smt = empty().map((_, c) => {
+  const row: string[] = [];
+  for (const t of ['A', 'B', 'C']) for (let i = 0; i < ready[t][c] && row.length < WIDTH; i++) row.push(t);
+  return row;
+});
+const panels = [
+  { name: '單執行緒', g: single },
+  { name: '粗粒度', g: coarse },
+  { name: '細粒度', g: fine },
+  { name: '同時多執行緒', g: smt },
+];
+const W = 540, C = 22, TOP = 30, PW = WIDTH * C, GAP = (W - 20 - panels.length * PW) / (panels.length - 1);
+const H = TOP + cycles * C + 26;
+const used = (g: Grid) => g.reduce((a, r) => a + r.length, 0);
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`四發射處理器 8 個週期共 ${WIDTH * cycles} 個發射槽，各方式用掉的槽數：${panels.map((p) => `${p.name} ${used(p.g)}`).join('、')}。粗粒度只在長停頓時換執行緒；細粒度每個週期換；同時多執行緒同一個週期可以混合多個執行緒的指令`}>
+  {Array.from({ length: cycles }, (_, c) => <text class="mono" x="12" y={TOP + c * C + 15} text-anchor="end">{c + 1}</text>)}
+  {panels.map((p, k) => {
+    const x0 = 20 + k * (PW + GAP);
+    return (
+      <g>
+        <text x={x0 + PW / 2} y={TOP - 10} text-anchor="middle" style="font-size: 12px">{p.name}</text>
+        {p.g.map((row, c) =>
+          Array.from({ length: WIDTH }, (_, s) => (
+            <g>
+              <rect class="ink" x={x0 + s * C + 1} y={TOP + c * C + 1} width={C - 2} height={C - 2} style={row[s] ? 'fill: var(--color-stamp)' : undefined} />
+              {row[s] && <text class="mono" x={x0 + s * C + C / 2} y={TOP + c * C + 15} text-anchor="middle">{row[s]}</text>}
+            </g>
+          )),
+        )}
+        <text class="mono" x={x0 + PW / 2} y={H - 6} text-anchor="middle">用了 {used(p.g)} 格</text>
+      </g>
+    );
+  })}
+</svg>

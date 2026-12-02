@@ -77,6 +77,10 @@ import DiskGeometry from './figures/DiskGeometry.astro';
 import RaidLayout from './figures/RaidLayout.astro';
 import IoOverhead from './figures/IoOverhead.astro';
 import Handshake from './figures/Handshake.astro';
+import DualIssue from './figures/DualIssue.astro';
+import IssueSlots from './figures/IssueSlots.astro';
+import Flynn from './figures/Flynn.astro';
+import MsiStates from './figures/MsiStates.astro';
 
 export const mdxComponents = {
   M,
@@ -157,4 +161,8 @@ export const mdxComponents = {
   RaidLayout,
   IoOverhead,
   Handshake,
+  DualIssue,
+  IssueSlots,
+  Flynn,
+  MsiStates,
 };

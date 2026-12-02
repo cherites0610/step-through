@@ -1,0 +1,35 @@
+---
+subject: computer-organization
+chapter: parallel
+order: 7
+kind: calc
+difficulty: 2
+---
+
+用 64 個處理器執行某程式，忽略平行的額外負擔。
+
+(a) 程式有 5% 只能循序執行，加速比是多少？
+
+(b) 要達到 40 倍的加速比，可以平行的部分至少要佔多少？
+
+<Solution>
+
+**(a) 約 15.4 倍。(b) 約 99.05%。**
+
+Amdahl 定律：可平行的比例為 <M t="f" />，處理器 <M t="p" /> 個時
+
+<M d t="\text{加速比} = \frac{1}{(1 - f) + f / p}" />
+
+**(a)** <M t="f = 0.95" />：
+
+<M d t="\frac{1}{0.05 + 0.95 / 64} \approx \frac{1}{0.0648} \approx 15.4" />
+
+5% 的循序部分就讓 64 個處理器只發揮了約四分之一。
+
+**(b)** 設加速比 = 40：
+
+<M d t="\begin{aligned} (1 - f) + \frac{f}{64} &= \frac{1}{40} = 0.025 \\ 1 - \frac{63}{64} f &= 0.025 \\ f &= 0.975 \times \frac{64}{63} \approx 0.9905 \end{aligned}" />
+
+可平行的部分至少約 99.05%，循序部分不能超過約 0.95%。
+
+</Solution>
