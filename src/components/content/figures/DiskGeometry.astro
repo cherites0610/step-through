@@ -1,0 +1,41 @@
+---
+// 圖：磁碟的結構（俯視）。同心圓是磁軌，扇形的一格是磁區；讀寫頭裝在臂上，搜尋＝移動臂到正確的磁軌，旋轉延遲＝等磁區轉到讀寫頭下。
+const W = 540, H = 250, CX = 150, CY = 125, R0 = 30, R1 = 110, tracks = 5, sectors = 16;
+const r = (i: number) => R0 + ((R1 - R0) * i) / tracks;
+const pt = (rad: number, a: number) => [CX + rad * Math.cos(a), CY + rad * Math.sin(a)] as const;
+const sec = 3, trk = 3; // 標出的磁區
+const a0 = (2 * Math.PI * sec) / sectors, a1 = (2 * Math.PI * (sec + 1)) / sectors;
+const [p1x, p1y] = pt(r(trk), a0), [p2x, p2y] = pt(r(trk + 1), a0), [p3x, p3y] = pt(r(trk + 1), a1), [p4x, p4y] = pt(r(trk), a1);
+const sector = `M${p1x} ${p1y} L${p2x} ${p2y} A${r(trk + 1)} ${r(trk + 1)} 0 0 1 ${p3x} ${p3y} L${p4x} ${p4y} A${r(trk)} ${r(trk)} 0 0 0 ${p1x} ${p1y} Z`;
+// 讀寫臂：從右上的軸心伸到第 2 條磁軌
+const pivot = [CX + 160, CY - 90] as const;
+const head = pt(r(2) + (r(3) - r(2)) / 2, -Math.PI / 5);
+const notes = [
+  ['磁軌', '同心圓，一面有數萬條'],
+  ['磁區', '磁軌上的一段，例如 512 B 或 4 KiB'],
+  ['搜尋', '把讀寫頭移到正確的磁軌'],
+  ['旋轉延遲', '等磁區轉到讀寫頭下'],
+  ['傳輸', '磁區經過讀寫頭，讀出資料'],
+];
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="磁碟俯視圖：碟片上有一圈圈同心的磁軌，每條磁軌切成多個磁區（反白的一格）；讀寫頭裝在可擺動的臂上。存取一個磁區要先搜尋（移動臂到磁軌）、再等旋轉（磁區轉到讀寫頭下），最後傳輸">
+  {Array.from({ length: tracks + 1 }, (_, i) => <circle class={i === 0 || i === tracks ? 'ink' : 'axis'} cx={CX} cy={CY} r={r(i)} />)}
+  {Array.from({ length: sectors }, (_, k) => {
+    const a = (2 * Math.PI * k) / sectors;
+    const [x1, y1] = pt(R0, a), [x2, y2] = pt(R1, a);
+    return <path class="axis" d={`M${x1} ${y1} L${x2} ${y2}`} />;
+  })}
+  <path class="ink" d={sector} style="fill: var(--color-ink)" />
+  <circle class="ink" cx={CX} cy={CY} r="5" style="fill: var(--color-ink)" />
+  <path class="ink" stroke-width="4" d={`M${pivot[0]} ${pivot[1]} L${head[0]} ${head[1]}`} />
+  <circle class="ink" cx={pivot[0]} cy={pivot[1]} r="7" style="fill: var(--color-paper)" />
+  <rect class="ink" x={head[0] - 6} y={head[1] - 6} width="12" height="12" style="fill: var(--color-ink)" />
+  <text class="mono" x={pivot[0] + 12} y={pivot[1] + 4}>讀寫臂</text>
+  {notes.map(([k, v], i) => (
+    <g>
+      <text x="330" y={70 + i * 32}>{k}</text>
+      <text class="mono" x="330" y={70 + i * 32 + 15}>{v}</text>
+    </g>
+  ))}
+</svg>

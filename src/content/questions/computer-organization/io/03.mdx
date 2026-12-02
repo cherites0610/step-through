@@ -1,0 +1,25 @@
+---
+subject: computer-organization
+chapter: io
+order: 3
+kind: calc
+difficulty: 2
+---
+
+有 8 顆 2 TB 的磁碟。分別組成 RAID 0、RAID 1、RAID 5、RAID 6，可用容量各是多少？最多保證能容忍幾顆磁碟故障？
+
+<Solution>
+
+| 等級 | 可用容量 | 保證容忍 |
+|---|---|---|
+| RAID 0 | 16 TB | 0 顆 |
+| RAID 1 | 8 TB | 1 顆 |
+| RAID 5 | 14 TB | 1 顆 |
+| RAID 6 | 12 TB | 2 顆 |
+
+- **RAID 0**：全部用來存資料，<M t="8 \times 2 = 16" /> TB；沒有冗餘。
+- **RAID 1**：4 對鏡像，容量一半 8 TB。任何一顆壞掉都有複本，保證容忍 1 顆；運氣好時可以壞 4 顆（每對各壞一顆），但同一對的兩顆都壞就遺失，所以「保證」只有 1 顆。
+- **RAID 5**：一顆的容量用來放同位，<M t="7 \times 2 = 14" /> TB；容忍 1 顆。
+- **RAID 6**：兩顆的容量放 P、Q，<M t="6 \times 2 = 12" /> TB；容忍 2 顆。
+
+</Solution>

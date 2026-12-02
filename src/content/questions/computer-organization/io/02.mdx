@@ -1,0 +1,28 @@
+---
+subject: computer-organization
+chapter: io
+order: 2
+kind: choice
+difficulty: 1
+---
+
+關於 RAID，下列敘述何者正確？
+
+(A) RAID 0 用條帶化提高效能，並能容忍一顆磁碟故障。
+
+(B) RAID 1 的容量使用率最高。
+
+(C) RAID 5 和 RAID 4 一樣只需要一顆磁碟的額外容量，但把同位分散到各磁碟，避免同位磁碟成為寫入瓶頸。
+
+(D) RAID 6 能容忍任意三顆磁碟同時故障。
+
+<Solution>
+
+**(C)。**
+
+- (A) 錯：RAID 0 沒有冗餘，任何一顆壞掉資料就遺失。
+- (B) 錯：RAID 1 每份資料存兩份，容量只用到一半，是使用率最低的。
+- (C) 正確：兩者的同位總量相同；RAID 4 集中在一顆，每次寫入都要動它，RAID 5 輪流放。
+- (D) 錯：RAID 6 有兩組同位（P、Q），能容忍兩顆同時故障。
+
+</Solution>

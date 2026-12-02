@@ -1,0 +1,25 @@
+---
+subject: computer-organization
+chapter: io
+order: 5
+kind: calc
+difficulty: 2
+---
+
+某型磁碟的 MTTF 是 1200000 小時。
+
+(a) 一個由 100 顆這種磁碟組成、沒有冗餘的陣列，MTTF 約是多少小時？（假設故障各自獨立，任何一顆壞掉就算整組故障。）
+
+(b) 單顆磁碟故障後平均 24 小時修好，單顆的可用度是多少？
+
+<Solution>
+
+**(a) 12000 小時（約 1.4 年）。(b) 約 0.99998。**
+
+**(a)** 100 顆時，「有一顆壞掉」的機率約是單顆的 100 倍，所以 MTTF 約為 <M t="1200000 / 100 = 12000" /> 小時。單顆可以用一百多年，100 顆的陣列一年多就會壞一顆，這就是 RAID 需要冗餘的原因。
+
+**(b)**
+
+<M d t="\begin{aligned} \frac{\text{MTTF}}{\text{MTTF} + \text{MTTR}} &= \frac{1200000}{1200024} \\ &\approx 0.99998 \end{aligned}" />
+
+</Solution>

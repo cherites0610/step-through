@@ -73,6 +73,10 @@ import PageTranslation from './figures/PageTranslation.astro';
 import TwoLevelTable from './figures/TwoLevelTable.astro';
 import TlbFlow from './figures/TlbFlow.astro';
 import Vipt from './figures/Vipt.astro';
+import DiskGeometry from './figures/DiskGeometry.astro';
+import RaidLayout from './figures/RaidLayout.astro';
+import IoOverhead from './figures/IoOverhead.astro';
+import Handshake from './figures/Handshake.astro';
 
 export const mdxComponents = {
   M,
@@ -149,4 +153,8 @@ export const mdxComponents = {
   TwoLevelTable,
   TlbFlow,
   Vipt,
+  DiskGeometry,
+  RaidLayout,
+  IoOverhead,
+  Handshake,
 };

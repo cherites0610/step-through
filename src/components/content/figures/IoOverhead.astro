@@ -1,0 +1,40 @@
+---
+// 圖：同一顆 4 MB/s 的磁碟，用三種方式傳輸時 CPU 被佔用的比例（500 MHz 處理器、磁碟持續傳輸）。
+const f = 500e6, rate = 4e6;
+const rows = [
+  { name: '輪詢', note: '每 16 B 輪詢一次，400 週期', pct: ((rate / 16) * 400 * 100) / f },
+  { name: '中斷', note: '每 16 B 中斷一次，500 週期', pct: ((rate / 16) * 500 * 100) / f },
+  { name: 'DMA', note: '每 8 KB 設定 1000 ＋ 中斷 500 週期', pct: ((rate / 8e3) * 1500 * 100) / f },
+];
+const W = 540, LABEL_W = 56, TOP = 22, BAR = 22, ROW = 46, MAX = 30;
+const scale = (W - LABEL_W - 70) / MAX;
+const H = TOP + rows.length * ROW;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={rows.map((r) => `${r.name} ${r.pct}%`).join('、')}>
+  {[0, 10, 20, 30].map((v) => (
+    <g>
+      <path class="axis" d={`M${LABEL_W + v * scale} ${TOP - 4} L${LABEL_W + v * scale} ${H - 6}`} />
+      <text class="mono" x={LABEL_W + v * scale} y={TOP - 8} text-anchor="middle">{v}%</text>
+    </g>
+  ))}
+  {rows.map((r, i) => {
+    const y = TOP + i * ROW;
+    const w = Math.max(r.pct * scale, 2);
+    return (
+      <g>
+        <text x="0" y={y + 16}>{r.name}</text>
+        <rect class="ink" x={LABEL_W} y={y} width={w} height={BAR} style="fill: var(--color-ink)" />
+        <text class="mono" x={LABEL_W + w + 6} y={y + 15}>{r.pct}%</text>
+        <text class="mono" x={LABEL_W} y={y + BAR + 13}>{r.note}</text>
+      </g>
+    );
+  })}
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>方式</th><th>CPU 佔用</th></tr></thead>
+    <tbody>{rows.map((r) => <tr><td>{r.name}（{r.note}）</td><td>{r.pct}%</td></tr>)}</tbody>
+  </table>
+</details>
