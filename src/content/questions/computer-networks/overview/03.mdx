@@ -1,0 +1,26 @@
+---
+subject: computer-networks
+chapter: overview
+order: 3
+kind: fill
+difficulty: 1
+---
+
+一個封包長 1,000 位元組，經過一段速率 2 Mbps、長 3,000 公里的連結，訊號的傳播速率是 <M t="2 \times 10^8" /> m/s。
+
+(a) 傳輸延遲是＿＿ ms，傳播延遲是＿＿ ms。
+
+(b) 若連結速率提高為 20 Mbps，傳輸延遲是＿＿ ms，傳播延遲是＿＿ ms。
+
+<Solution>
+
+**(a) 4 ms、15 ms；(b) 0.4 ms、15 ms。**
+
+1. 封包長度換成位元：<M t="L = 1000 \times 8 = 8000" /> 位元。
+2. 傳輸延遲：<M t="L/R = 8000 / (2 \times 10^6) = 0.004" /> 秒 = 4 ms。
+3. 傳播延遲：<M t="d/s = 3 \times 10^6 / (2 \times 10^8) = 0.015" /> 秒 = 15 ms。
+4. 速率變成 20 Mbps：傳輸延遲 <M t="8000 / (2 \times 10^7) = 0.0004" /> 秒 = 0.4 ms；傳播延遲和速率無關，仍是 15 ms。
+
+常見錯誤是忘了把位元組乘 8，得到 0.5 ms。
+
+</Solution>

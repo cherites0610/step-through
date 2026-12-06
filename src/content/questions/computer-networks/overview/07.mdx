@@ -1,0 +1,29 @@
+---
+subject: computer-networks
+chapter: overview
+order: 7
+kind: calc
+difficulty: 2
+---
+
+兩台主機以一條 50 Mbps 的連結直接相連，距離 10,000 公里，傳播速率 <M t="2.5 \times 10^8" /> m/s。
+
+(a) 傳播延遲是多少？
+
+(b) 頻寬延遲乘積是多少位元？
+
+(c) 一個位元在連結上佔多少公尺？
+
+(d) A 一口氣送出一個 400,000 位元的檔案，連結上同一時間最多有多少位元？
+
+<Solution>
+
+**(a) 40 ms。** <M t="d_{\text{prop}} = 10^7 / (2.5 \times 10^8) = 0.04" /> 秒。
+
+**(b) <M t="2 \times 10^6" /> 位元。** <M t="R \cdot d_{\text{prop}} = 5 \times 10^7 \times 0.04 = 2 \times 10^6" />。
+
+**(c) 5 公尺。** 一秒內送出 <M t="R" /> 個位元，第一個位元已經走了 <M t="s" /> 公尺，所以每個位元佔 <M t="s / R = 2.5 \times 10^8 / (5 \times 10^7) = 5" /> 公尺。
+
+**(d) 400,000 位元。** 傳完整個檔案只要 <M t="4 \times 10^5 / (5 \times 10^7) = 8" /> ms，比傳播延遲 40 ms 短：最後一個位元離開 A 時，第一個位元還沒到 B，整個檔案都在連結上。連結上的位元數最多是 <M t="\min(\text{檔案大小}, R \cdot d_{\text{prop}}) = \min(4 \times 10^5, 2 \times 10^6)" />。
+
+</Solution>

@@ -1,0 +1,48 @@
+---
+// 圖：封裝。由上往下，每一層在上一層交下來的資料前面加上自己的標頭（鏈結層另外在後面加檢查碼），右欄是那一層的 PDU 名稱。
+const layers = [
+  { name: '應用層', hdr: '', pdu: '訊息' },
+  { name: '傳輸層', hdr: 'Ht', pdu: '區段' },
+  { name: '網路層', hdr: 'Hn', pdu: '資料包' },
+  { name: '鏈結層', hdr: 'Hl', pdu: '訊框' },
+];
+const W = 540, LABEL_W = 64, PDU_W = 56, TOP = 6, ROW = 40, BH = 26;
+const HW = 44, MW = 150, TW = 36;
+// 資料（M）固定在同一個位置，標頭往左長
+const mx = LABEL_W + 3 * HW + 16;
+const H = TOP + layers.length * ROW + 30;
+const rows = layers.map((l, i) => ({
+  ...l,
+  y: TOP + i * ROW,
+  hdrs: layers.slice(1, i + 1).map((h) => h.hdr).reverse(),
+}));
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="封裝：應用層的訊息 M；傳輸層加上標頭 Ht 成為區段；網路層再加 Hn 成為資料包；鏈結層再加 Hl 並在後面加檢查碼成為訊框；最後實體層把訊框當成一串位元送出">
+  {rows.map((r, i) => (
+    <g>
+      <text x="0" y={r.y + BH / 2 + 5}>{r.name}</text>
+      {r.hdrs.map((h, k) => {
+        const x = mx - (r.hdrs.length - k) * HW;
+        return (
+          <g>
+            <rect class="ink" x={x + 1} y={r.y} width={HW - 2} height={BH} />
+            <text class="mono" x={x + HW / 2} y={r.y + BH / 2 + 4} text-anchor="middle">{h}</text>
+          </g>
+        );
+      })}
+      <rect class="ink" x={mx + 1} y={r.y} width={MW - 2} height={BH} stroke-width="2" />
+      <text class="mono" x={mx + MW / 2} y={r.y + BH / 2 + 4} text-anchor="middle">M</text>
+      {i === layers.length - 1 && (
+        <g>
+          <rect class="ink" x={mx + MW + 1} y={r.y} width={TW - 2} height={BH} />
+          <text class="mono" x={mx + MW + TW / 2} y={r.y + BH / 2 + 4} text-anchor="middle">FCS</text>
+        </g>
+      )}
+      <text x={W - PDU_W} y={r.y + BH / 2 + 5}>{r.pdu}</text>
+    </g>
+  ))}
+  <text x="0" y={TOP + layers.length * ROW + 12}>實體層</text>
+  <text class="mono" x={mx - 3 * HW + 1} y={TOP + layers.length * ROW + 12}>0110100111010…（把整個訊框當成位元送出）</text>
+  <text x={W - PDU_W} y={TOP + layers.length * ROW + 12}>位元</text>
+</svg>
