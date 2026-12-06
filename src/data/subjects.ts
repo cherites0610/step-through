@@ -398,6 +398,23 @@ export const subjects: Subject[] = [
     ],
   },
   {
+    id: 'computer-networks',
+    title: '計算機網路',
+    scope: '分層架構、延遲與傳輸量、應用層、TCP 與可靠傳輸、IP 與路由、鏈結層與無線網路、網路安全。',
+    exams: ['資工所', '資管所'],
+    chapters: [
+      ch('overview', 1, '網路概論與分層架構', [], ['網路的組成', '電路交換與分封交換', '延遲與傳輸量', 'OSI 與 TCP/IP 模型']),
+      ch('application', 2, '應用層', ['overview'], ['HTTP 與 Web 快取', 'DNS', '電子郵件協定', 'P2P 與 CDN']),
+      ch('transport', 3, '傳輸層與可靠傳輸', ['overview'], ['多工與解多工', 'UDP 與檢查和', '停止等待', 'Go-Back-N 與選擇性重傳']),
+      ch('tcp', 4, 'TCP', ['transport'], ['連線建立與終止', '序號與 RTT 估計', '流量控制', '壅塞控制']),
+      ch('network-layer', 5, '網路層：IP 與轉送', ['overview'], ['IPv4 與分段', '子網路與 CIDR', 'DHCP 與 NAT', 'ICMP 與 IPv6']),
+      ch('routing', 6, '路由', ['network-layer'], ['鏈路狀態（Dijkstra）', '距離向量（Bellman-Ford）', 'RIP、OSPF 與 BGP']),
+      ch('link-layer', 7, '鏈結層與區域網路', ['overview'], ['錯誤偵測與 CRC', '多重存取（ALOHA、CSMA/CD）', '乙太網路與交換器', 'ARP']),
+      ch('wireless', 8, '無線與行動網路', ['link-layer'], ['802.11 與 CSMA/CA', '隱藏終端問題', '行動管理']),
+      ch('security', 9, '網路安全', ['tcp', 'network-layer'], ['對稱與非對稱加密', '數位簽章與憑證', 'TLS', '防火牆與 VPN']),
+    ],
+  },
+  {
     id: 'discrete-math',
     title: '離散數學',
     scope: '邏輯、集合與關係、計數、遞迴關係、數論、圖論與代數結構。',
