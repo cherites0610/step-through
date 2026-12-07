@@ -1,0 +1,64 @@
+---
+// 圖：7200 RPM、平均搜尋 9 ms、每軌 100 個區塊的磁碟。上：讀一個區塊的時間組成；下：讀 1000 個區塊，隨機與連續的比較。
+const rpm = 7200, seek = 9, perTrack = 100, k = 1000;
+const rev = 60000 / rpm; // 轉一圈的毫秒數
+const rd = rev / 2, btt = rev / perTrack;
+const one = seek + rd + btt;
+const random = k * one, seq = seek + rd + k * btt;
+const ms = (v: number) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : v < 1 ? v.toFixed(3) : String(Math.round(v * 100) / 100));
+const W = 540, LABEL_W = 70, TOP = 22, BAR = 22;
+const plotW = W - LABEL_W - 10;
+const s1 = plotW / one; // 上圖：每毫秒幾 px
+const s2 = plotW / random; // 下圖
+const parts = [
+  { name: '搜尋', v: seek },
+  { name: '旋轉延遲', v: rd },
+  { name: '傳輸', v: btt },
+];
+let acc = 0;
+const segs = parts.map((p) => {
+  const x = LABEL_W + acc * s1;
+  acc += p.v;
+  return { ...p, x, w: p.v * s1 };
+});
+const Y2 = TOP + BAR + 70;
+const rows = [
+  { name: '隨機', v: random, note: `${k} ×（搜尋 ＋ 旋轉 ＋ 傳輸）` },
+  { name: '連續', v: seq, note: `搜尋 ＋ 旋轉各 1 次 ＋ ${k} × 傳輸` },
+];
+const H = Y2 + rows.length * 46 + 6;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`讀一個區塊約 ${ms(one)} ms：搜尋 ${seek} ms、旋轉延遲 ${ms(rd)} ms、傳輸只有 ${ms(btt)} ms。讀 ${k} 個區塊，隨機讀要 ${ms(random)} ms，連續讀只要 ${ms(seq)} ms`}>
+  <text x="0" y={TOP - 8}>讀 1 個區塊（ms）</text>
+  {segs.map((g, i) => (
+    <g>
+      <rect class="ink" x={g.x} y={TOP} width={Math.max(g.w, 2)} height={BAR} style={i === 0 ? 'fill: var(--color-ink)' : 'fill: var(--color-paper)'} />
+      <text class="mono" x={i === 2 ? g.x + g.w + 4 : g.x + 4} y={TOP + BAR + 14} text-anchor={i === 2 ? 'end' : 'start'}>{g.name} {ms(g.v)}</text>
+    </g>
+  ))}
+  <text x="0" y={Y2 - 8}>讀 {k} 個區塊（ms）</text>
+  {rows.map((r, i) => {
+    const y = Y2 + i * 46;
+    const w = Math.max(r.v * s2, 2);
+    return (
+      <g>
+        <text x="0" y={y + 16}>{r.name}</text>
+        <rect class="ink" x={LABEL_W} y={y} width={w} height={BAR} style="fill: var(--color-ink)" />
+        <text class="mono" x={i === 0 ? LABEL_W + w - 6 : LABEL_W + w + 6} y={y + 15} text-anchor={i === 0 ? 'end' : 'start'} style={i === 0 ? 'fill: var(--color-paper)' : undefined}>{ms(r.v)}</text>
+        <text class="mono" x={LABEL_W} y={y + BAR + 13}>{r.note}</text>
+      </g>
+    );
+  })}
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>項目</th><th>時間（ms）</th></tr></thead>
+    <tbody>
+      {parts.map((p) => <tr><td>{p.name}</td><td class="font-mono">{ms(p.v)}</td></tr>)}
+      <tr><td>讀 1 個區塊</td><td class="font-mono">{ms(one)}</td></tr>
+      {rows.map((r) => <tr><td>{r.name}讀 {k} 個區塊</td><td class="font-mono">{ms(r.v)}</td></tr>)}
+    </tbody>
+  </table>
+</details>
