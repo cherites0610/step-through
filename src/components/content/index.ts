@@ -81,6 +81,11 @@ import DualIssue from './figures/DualIssue.astro';
 import IssueSlots from './figures/IssueSlots.astro';
 import Flynn from './figures/Flynn.astro';
 import MsiStates from './figures/MsiStates.astro';
+import Multiplexing from './figures/Multiplexing.astro';
+import StoreForward from './figures/StoreForward.astro';
+import QueueDelay from './figures/QueueDelay.astro';
+import Encapsulation from './figures/Encapsulation.astro';
+import DeviceLayers from './figures/DeviceLayers.astro';
 
 export const mdxComponents = {
   M,
@@ -165,4 +170,9 @@ export const mdxComponents = {
   IssueSlots,
   Flynn,
   MsiStates,
+  Multiplexing,
+  StoreForward,
+  QueueDelay,
+  Encapsulation,
+  DeviceLayers,
 };

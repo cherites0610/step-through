@@ -11,6 +11,7 @@ test('首頁：科目目錄列出所有科目，每個都連到它的學習地�
     演算法: 'algorithms',
     作業系統: 'operating-systems',
     計算機組織: 'computer-organization',
+    計算機網路: 'computer-networks',
     離散數學: 'discrete-math',
     線性代數: 'linear-algebra',
     資料庫: 'databases',

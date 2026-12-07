@@ -1,0 +1,35 @@
+---
+// 圖：封包從來源主機經過交換器、路由器到目的主機。每個裝置畫出它實作的層；反白的是它處理到的最高層。
+const all = ['應用', '傳輸', '網路', '鏈結', '實體'];
+const devices = [
+  { name: '來源主機', top: 0 },
+  { name: '交換器', top: 3 },
+  { name: '路由器', top: 2 },
+  { name: '目的主機', top: 0 },
+];
+const W = 540, TOP = 4, BW = 88, BH = 26, NAME_H = 22;
+const gap = (W - devices.length * BW) / (devices.length - 1);
+const x = (i: number) => i * (BW + gap);
+const y = (k: number) => TOP + k * BH;
+const baseY = y(all.length);
+const H = baseY + NAME_H + 8;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="來源主機與目的主機實作全部五層；路由器只實作實體、鏈結、網路三層，處理到網路層；交換器只實作實體、鏈結兩層，處理到鏈結層。封包在主機之間逐段經過連結">
+  {devices.map((d, i) => (
+    <g>
+      {all.slice(d.top).map((name, j) => {
+        const k = d.top + j;
+        const hi = k === d.top;
+        return (
+          <g>
+            <rect class="ink" x={x(i) + 0.5} y={y(k) + 0.5} width={BW - 1} height={BH - 1} style={hi ? 'fill: var(--color-ink)' : 'fill: var(--color-paper)'} />
+            <text x={x(i) + BW / 2} y={y(k) + BH / 2 + 5} text-anchor="middle" style={hi ? 'fill: var(--color-paper)' : undefined}>{name}</text>
+          </g>
+        );
+      })}
+      <text x={x(i) + BW / 2} y={baseY + NAME_H - 4} text-anchor="middle">{d.name}</text>
+      {i < devices.length - 1 && <path class="ink" stroke-width="2" d={`M${x(i) + BW} ${y(4) + BH / 2} L${x(i + 1)} ${y(4) + BH / 2}`} />}
+    </g>
+  ))}
+</svg>

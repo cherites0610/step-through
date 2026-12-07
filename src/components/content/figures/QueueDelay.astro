@@ -1,0 +1,46 @@
+---
+// 圖：平均排隊延遲與流量強度 ρ = La/R 的關係。以 M/M/1 模型為例，平均排隊延遲 = ρ / (1 − ρ) 個 L/R。
+// ρ 接近 1 時曲線往上衝；ρ ≥ 1 時佇列會無限變長。
+const W = 540, H = 280, L = 48, R = 24, T = 16, B = 40;
+const YMAX = 20;
+const pw = W - L - R, ph = H - T - B;
+const X = (x: number) => +(L + x * pw).toFixed(1);
+const Y = (y: number) => +(T + ph - (Math.min(y, YMAX) / YMAX) * ph).toFixed(1);
+const f = (rho: number) => rho / (1 - rho);
+const top = YMAX / (YMAX + 1); // f(top) = YMAX
+const pts = Array.from({ length: 96 }, (_, i) => (i / 95) * top);
+const marks = [0.5, 0.8, 0.9];
+const fmt = (v: number) => String(Math.round(v * 10) / 10);
+const table = [0.1, 0.5, 0.8, 0.9, 0.95, 0.99];
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`平均排隊延遲隨流量強度上升：ρ = 0.5 時是 1 個 L/R，0.8 時 4 個，0.9 時 9 個，0.95 時 19 個；ρ 趨近 1 時趨向無限大`}>
+  <path class="axis" d={`M${L} ${T} L${L} ${T + ph} L${L + pw} ${T + ph}`} />
+  {[0, 0.2, 0.4, 0.6, 0.8, 1].map((x) => <text class="mono" x={X(x)} y={T + ph + 16} text-anchor="middle">{x}</text>)}
+  {
+    [0, 5, 10, 15, 20].map((y) => (
+      <>
+        <text class="mono" x={L - 8} y={Y(y) + 4} text-anchor="end">{y}</text>
+        <path class="axis" d={`M${L - 3} ${Y(y)} L${L} ${Y(y)}`} />
+      </>
+    ))
+  }
+  <text class="mono" x={L + pw} y={T + ph + 34} text-anchor="end">流量強度 ρ = La/R</text>
+  <text class="mono" x={L + 6} y={T + 4}>平均排隊延遲（單位 L/R）</text>
+  <path class="ink" stroke-dasharray="4 4" d={`M${X(1)} ${T} L${X(1)} ${T + ph}`} />
+  <text x={X(1) - 6} y={T + ph - 24} text-anchor="end">ρ = 1</text>
+  <polyline class="ink" stroke-width="2" points={pts.map((r) => `${X(r)},${Y(f(r))}`).join(' ')} />
+  {marks.map((r) => (
+    <g>
+      <circle cx={X(r)} cy={Y(f(r))} r="4" style="fill: var(--color-ink)" />
+      <text class="mono" x={X(r) - 8} y={Y(f(r)) - 6} text-anchor="end">{fmt(f(r))}</text>
+    </g>
+  ))}
+</svg>
+<details>
+  <summary>看數值</summary>
+  <table>
+    <thead><tr><th>ρ</th><th>平均排隊延遲（L/R）</th></tr></thead>
+    <tbody>{table.map((r) => <tr><td class="font-mono">{r}</td><td class="font-mono">{fmt(f(r))}</td></tr>)}</tbody>
+  </table>
+</details>

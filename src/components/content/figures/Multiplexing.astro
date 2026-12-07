@@ -1,0 +1,43 @@
+---
+// 圖：同一條連結分給 4 條電路。左邊 FDM：每條電路一直佔一段頻率；右邊 TDM：時間切成訊框，每條電路在每個訊框佔一個時槽。反白的是第 2 條電路。
+const W = 540, TOP = 22, PH = 132, GAP = 36, LABEL_W = 22;
+const circuits = 4, frames = 3, pick = 2;
+const pw = (W - LABEL_W * 2 - GAP) / 2;
+const panels = [
+  { name: 'FDM：分頻率', x: LABEL_W },
+  { name: 'TDM：分時間', x: LABEL_W * 2 + pw + GAP },
+];
+const band = PH / circuits;
+const slot = pw / (frames * circuits);
+const H = TOP + PH + 34;
+// FDM：第 k 條電路是由下往上第 k 段頻率
+const fdm = Array.from({ length: circuits }, (_, i) => ({ k: i + 1, y: TOP + PH - (i + 1) * band }));
+// TDM：第 f 個訊框的第 k 個時槽
+const tdm = Array.from({ length: frames * circuits }, (_, i) => ({ k: (i % circuits) + 1, x: panels[1].x + i * slot }));
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`一條連結分給 ${circuits} 條電路。FDM 把頻率切成 ${circuits} 段，第 ${pick} 條電路一直佔用第 ${pick} 段頻率，但只有四分之一的頻寬；TDM 把時間切成訊框，每個訊框有 ${circuits} 個時槽，第 ${pick} 條電路只在每個訊框的第 ${pick} 個時槽用整條連結`}>
+  {panels.map((p) => (
+    <g>
+      <text x={p.x} y={TOP - 8}>{p.name}</text>
+      <path class="axis" d={`M${p.x} ${TOP} L${p.x} ${TOP + PH} L${p.x + pw} ${TOP + PH}`} />
+      <text class="mono" x={p.x + pw} y={TOP + PH + 16} text-anchor="end">時間 →</text>
+      <text class="mono" x={p.x - 6} y={TOP + 10} text-anchor="end" transform={`rotate(-90 ${p.x - 6} ${TOP + 10})`}>頻率 →</text>
+    </g>
+  ))}
+  {fdm.map((b) => (
+    <g>
+      <rect class="ink" x={panels[0].x + 2} y={b.y + 2} width={pw - 4} height={band - 4} style={b.k === pick ? 'fill: var(--color-ink)' : undefined} />
+      <text class="mono" x={panels[0].x + pw / 2} y={b.y + band / 2 + 4} text-anchor="middle" style={b.k === pick ? 'fill: var(--color-paper)' : undefined}>電路 {b.k}</text>
+    </g>
+  ))}
+  {tdm.map((s) => (
+    <g>
+      <rect class="ink" x={s.x + 1.5} y={TOP + 2} width={slot - 3} height={PH - 4} style={s.k === pick ? 'fill: var(--color-ink)' : undefined} />
+      <text class="mono" x={s.x + slot / 2} y={TOP + PH / 2 + 4} text-anchor="middle" style={s.k === pick ? 'fill: var(--color-paper)' : undefined}>{s.k}</text>
+    </g>
+  ))}
+  {Array.from({ length: frames }, (_, f) => (
+    <text class="mono" x={panels[1].x + (f + 0.5) * circuits * slot} y={TOP + PH + 30} text-anchor="middle">訊框 {f + 1}</text>
+  ))}
+</svg>
