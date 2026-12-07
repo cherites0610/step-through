@@ -1,0 +1,47 @@
+---
+// 圖：4 顆磁碟、每顆 3 個條帶時，RAID 0、RAID 1+0、RAID 5 的區塊配置。反白的是冗餘（複本或同位）。
+const DISKS = 4, STRIPES = 3;
+type Cell = { t: string; extra: boolean };
+const raid0: Cell[][] = Array.from({ length: STRIPES }, (_, s) => Array.from({ length: DISKS }, (_, d) => ({ t: `D${s * DISKS + d}`, extra: false })));
+// RAID 1+0：碟 0、1 互為鏡像，碟 2、3 互為鏡像；資料在兩組之間條帶化
+const raid10: Cell[][] = Array.from({ length: STRIPES }, (_, s) =>
+  Array.from({ length: DISKS }, (_, d) => ({ t: `D${s * 2 + Math.floor(d / 2)}`, extra: d % 2 === 1 })),
+);
+// RAID 5：第 s 個條帶的同位放在碟 DISKS − 1 − s
+const raid5: Cell[][] = Array.from({ length: STRIPES }, (_, s) => {
+  const p = DISKS - 1 - (s % DISKS);
+  let k = s * (DISKS - 1);
+  return Array.from({ length: DISKS }, (_, d) => (d === p ? { t: `P${s}`, extra: true } : { t: `D${k++}`, extra: false }));
+});
+const panels = [
+  { name: 'RAID 0', grid: raid0, use: '可用 4／4', fail: '壞 1 顆就遺失' },
+  { name: 'RAID 1+0', grid: raid10, use: '可用 2／4', fail: '每組鏡像可壞 1 顆' },
+  { name: 'RAID 5', grid: raid5, use: '可用 3／4', fail: '可壞任 1 顆' },
+];
+const W = 540, GAP = 18, TOP = 34, CH = 24, ROW = 28;
+const pw = (W - GAP * (panels.length - 1)) / panels.length;
+const cw = pw / DISKS;
+const H = TOP + STRIPES * ROW + 40;
+---
+
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="4 顆磁碟的三種配置。RAID 0 把 D0 到 D11 輪流放在 4 顆上，沒有冗餘，容量全部可用但壞 1 顆就遺失；RAID 1+0 碟 0 與碟 1、碟 2 與碟 3 互為鏡像，容量剩一半，每組鏡像可壞 1 顆；RAID 5 每個條帶有 1 個同位區塊，輪流放在不同磁碟，可用 3／4，可壞任 1 顆">
+  {panels.map((p, i) => {
+    const x0 = i * (pw + GAP);
+    return (
+      <g>
+        <text x={x0} y="12">{p.name}</text>
+        {Array.from({ length: DISKS }, (_, d) => <text class="mono" x={x0 + d * cw + cw / 2} y={TOP - 6} text-anchor="middle">碟{d}</text>)}
+        {p.grid.map((row, s) =>
+          row.map((c, d) => (
+            <g>
+              <rect class="ink" x={x0 + d * cw + 2} y={TOP + s * ROW} width={cw - 4} height={CH} style={c.extra ? 'fill: var(--color-ink)' : undefined} />
+              <text class="mono" x={x0 + d * cw + cw / 2} y={TOP + s * ROW + CH / 2 + 4} text-anchor="middle" style={c.extra ? 'fill: var(--color-paper)' : undefined}>{c.t}</text>
+            </g>
+          )),
+        )}
+        <text class="mono" x={x0} y={TOP + STRIPES * ROW + 14}>{p.use}</text>
+        <text class="mono" x={x0} y={TOP + STRIPES * ROW + 30}>{p.fail}</text>
+      </g>
+    );
+  })}
+</svg>

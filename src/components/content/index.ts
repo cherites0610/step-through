@@ -86,6 +86,8 @@ import StoreForward from './figures/StoreForward.astro';
 import QueueDelay from './figures/QueueDelay.astro';
 import Encapsulation from './figures/Encapsulation.astro';
 import DeviceLayers from './figures/DeviceLayers.astro';
+import DiskAccess from './figures/DiskAccess.astro';
+import RaidLevels from './figures/RaidLevels.astro';
 
 export const mdxComponents = {
   M,
@@ -175,4 +177,6 @@ export const mdxComponents = {
   QueueDelay,
   Encapsulation,
   DeviceLayers,
+  DiskAccess,
+  RaidLevels,
 };
