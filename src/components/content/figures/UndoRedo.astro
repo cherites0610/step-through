@@ -1,12 +1,11 @@
 ---
-// 圖：立即更新的回復。日誌由上到下；undo 未確認的 T3 由下往上，redo 已確認的 T2 由上往下。
+// 圖：立即更新的回復。日誌由上到下；undo 未確認的 T3 由下往上，redo 已確認的 T1、T2 由上往下。
 const log: { text: string; t?: string; kind: 'start' | 'write' | 'commit' | 'ck' }[] = [
   { text: '[start, T1]', kind: 'start' },
   { text: '[write, T1, A, 10, 20]', t: 'T1', kind: 'write' },
   { text: '[start, T2]', kind: 'start' },
   { text: '[write, T2, B, 15, 25]', t: 'T2', kind: 'write' },
   { text: '[commit, T1]', kind: 'commit' },
-  { text: '[checkpoint]', kind: 'ck' },
   { text: '[start, T3]', kind: 'start' },
   { text: '[write, T3, C, 30, 40]', t: 'T3', kind: 'write' },
   { text: '[write, T2, A, 20, 50]', t: 'T2', kind: 'write' },
@@ -17,7 +16,8 @@ const W = 540, ROW = 22, TOP = 24, X = 30, LOG_W = 190;
 const H = TOP + log.length * ROW + 26;
 const rowY = (i: number) => TOP + i * ROW;
 const undoRows = log.flatMap((r, i) => (r.t === 'T3' ? [i] : []));
-const redoRows = log.flatMap((r, i) => (r.t === 'T2' ? [i] : []));
+const committed = ['T1', 'T2'];
+const redoRows = log.flatMap((r, i) => (r.t && committed.includes(r.t) ? [i] : []));
 const UX = X + LOG_W + 40, RX = UX + 140;
 const arrow = 'ur-arrow';
 const note = (r: (typeof log)[number]) => {
@@ -26,7 +26,7 @@ const note = (r: (typeof log)[number]) => {
 };
 ---
 
-<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="日誌共 11 筆。先由下往上 undo 未確認的 T3：B 改回 25、C 改回 30；再由上往下 redo 已確認的 T2：B 設為 25、A 設為 50。T1 在檢查點之前確認，不用處理">
+<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="日誌共 10 筆。先由下往上 undo 未確認的 T3：B 改回 25、C 改回 30；再由上往下 redo 已確認的 T1、T2：A 設為 20、B 設為 25、A 設為 50">
   <defs>
     <marker id={arrow} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0 L8 4 L0 8 Z" fill="var(--color-ink)" />
@@ -34,12 +34,12 @@ const note = (r: (typeof log)[number]) => {
   </defs>
   <text x={X} y="14">日誌</text>
   <text x={UX - 14} y="14">1. undo T3 ↑</text>
-  <text x={RX - 14} y="14">2. redo T2 ↓</text>
+  <text x={RX - 14} y="14">2. redo T1、T2 ↓</text>
   {
     log.map((r, i) => (
       <g>
         <text class="mono" x={X - 6} y={rowY(i) + 14} text-anchor="end">{i + 1}</text>
-        <rect class={r.t === 'T2' || r.t === 'T3' ? 'ink' : 'axis'} x={X + 0.5} y={rowY(i) + 0.5} width={LOG_W - 1} height={ROW - 1} stroke-width={r.kind === 'ck' ? 2 : 1} />
+        <rect class={r.kind === 'write' ? 'ink' : 'axis'} x={X + 0.5} y={rowY(i) + 0.5} width={LOG_W - 1} height={ROW - 1} stroke-width={r.kind === 'ck' ? 2 : 1} />
         <text class="mono" x={X + 6} y={rowY(i) + 15}>{r.text}</text>
       </g>
     ))
